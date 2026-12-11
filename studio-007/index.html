@@ -727,13 +727,24 @@ function updateCollectionLabel(){
   $('releaseDesk').href=activeCollection?'../records/?collectionTrack='+encodeURIComponent(activeCollection.id):'../records/';
   $('collectionInfo').textContent=activeCollection?'Working title: '+activeCollection.title+' · '+activeCollection.description+' · Editable, not released.':'Choose an editable original starter groove. Save your current project first.';
 }
+// Build 018: original arrangement presets for the four working compositions.
+const collectionArrangements={
+ 'soul-district-sessions':{bars:[4,8,4,8,4],roots:[3,10,0,8],qualities:['maj7','min7','min7','maj7'],bassMix:55,chordMix:38},
+ 'midnight-on-mlk':{bars:[4,8,4,12,4],roots:[0,8,3,10],qualities:['min7','maj7','maj7','sus2'],bassMix:38,chordMix:30},
+ 'northwest-flavors':{bars:[4,8,4,12,4],roots:[2,7,0,9],qualities:['min7','maj','maj7','min7'],bassMix:60,chordMix:35},
+ 'violet-rain':{bars:[8,8,4,8,4],roots:[9,5,0,7],qualities:['min7','maj7','maj7','sus2'],bassMix:40,chordMix:48}
+};
+function collectionArrangement(id){
+ const p=collectionArrangements[id];if(!p)return null;
+ const a=defaultArrangement();a.mode='song';a.sections.forEach((s,i)=>s.bars=p.bars[i]);a.chords=p.roots.map((root,i)=>({root,quality:p.qualities[i]}));a.bassMix=p.bassMix;a.chordMix=p.chordMix;return a;
+}
 function loadCollection(){
   const t=collectionTrack($('collectionTrack').value);if(!t)return;
   if(!confirm('Replace the current drum and melody patterns? Save your current project first.'))return;
   stop();t.pattern.forEach((row,i)=>row.forEach((value,j)=>pattern[i][j]=value));t.melody.forEach((value,j)=>melody[j]=value);
   for(const id of ['bpm','kit','preset','octave'])$(id).value=String(t[id]);
   for(const id of ['reverb','flanger','delay','vinyl','pan'])$(id).value=String(Math.round(t[id]*100));
-  activeCollection=t;effects();render();renderMelody();updateCollectionLabel();$('status').textContent='Loaded working groove · '+t.title;
+  activeCollection=t;effects();render();renderMelody();updateCollectionLabel();if(confirm('Load the original song arrangement for this groove as well? This replaces the current arrangement, not your recording tracks.')){const next=collectionArrangement(t.id);if(next&&validArrangement(next)){arrangement=next;renderArrangement();updateArrangementInfo();}}$('status').textContent='Loaded working groove · '+t.title;
 }
 function exportCollectionCover(){
   const t=activeCollection;if(!t)return;
