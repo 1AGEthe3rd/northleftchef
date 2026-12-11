@@ -719,7 +719,7 @@ function mountPerformance(){
  for(let i=0;i<16;i++)$('perfSteps').append(document.createElement('span'));
  for(let i=0;i<4;i++){const b=document.createElement('button');b.type='button';b.id='perfPad'+i;b.textContent=sampleNames[i];b.onclick=()=>perfHit(i);$('perfPads').append(b);}
  const launch=new URLSearchParams(location.search).get('performance');
- if(launch==='1')$('openPerformance').focus();
+ if(launch==='1')$('openPerformance').click();
 }
 function updateCollectionLabel(){
   $('collectionTrack').value=activeCollection?.id||'';
