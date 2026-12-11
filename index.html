@@ -745,7 +745,7 @@ function updateDJScreen(time){
 
     g.fillStyle='#ff62d9';
     g.font='bold 42px system-ui';
-    g.fillText('ACID LOFI • NORTHWEST FLAVORS',w/2,175);
+    g.fillText('ACID LOFI',w/2,175);
 
     for(let i=0;i<48;i++){
         const height=25+Math.abs(Math.sin(time*2+i*.42))*170;
@@ -793,7 +793,7 @@ function nlcGraphic(kind){
   }
   if(kind!=='logo'){
     g.strokeStyle=p.purple;g.lineWidth=6;g.strokeRect(14,14,484,484);
-    g.font='bold 27px system-ui';g.textAlign='center';g.fillStyle=p.green;g.fillText(kind==='northwest'?'NORTHWEST FLAVORS':'ACID LOFI',256,63);
+    g.font='bold 27px system-ui';g.textAlign='center';g.fillStyle=p.green;g.fillText('ACID LOFI',256,63);
     g.font='bold 19px system-ui';g.fillStyle=p.orange;g.fillText('NORTHLEFTCHEF',256,478);
   }
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
