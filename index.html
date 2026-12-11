@@ -858,6 +858,7 @@ const recordsButton=document.createElement('button');
 recordsButton.type='button';recordsButton.textContent='Records';recordsButton.setAttribute('aria-label','Open NorthLeftChef Records listening room');
 recordsButton.onclick=()=>location.assign('./records/');
 document.getElementById('tools').appendChild(recordsButton);
+const besutoButton=document.createElement('button');besutoButton.type='button';besutoButton.textContent='NNB';besutoButton.setAttribute('aria-label','Visit No Name Besuto');besutoButton.onclick=()=>{if(confirm('Leave NorthLeftChef and visit No Name Besuto?'))location.assign('https://nonamebesuto.com/');};document.getElementById('tools').appendChild(besutoButton);
 setNLCLighting();
 
 
