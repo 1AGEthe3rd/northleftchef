@@ -298,7 +298,7 @@ function mountMixer(){
 }
 // Build 012 — local multitrack recording. No microphone, upload or remote storage.
 const maxTakes=4,maxClips=3,maxNotes=512,maxClipBytes=8*1024*1024,maxClipSeconds=30,maxProjectBytes=42*1024*1024;
-const recordPresets=['organ','pad','acid','arcade','piano','bass'];
+const recordPresets=['organ','pad','acid','arcade','piano','bass','nlc-rain','nlc-acid','nlc-cosmic','nlc-arcade'];
 let takes=[],clips=[],capture=null,recordEpoch=0,importBusy=false,projectBusy=false;
 let micSession=null,micFinalizing=false,micSerial=0;
 const defaultVocalFx=()=>({lowCut:90,presence:2,compression:45,reverb:20,delay:12});
