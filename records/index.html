@@ -24,6 +24,7 @@
 </div><p><small>One recording per draft. For an EP or album, prepare each track separately with the same release title. Audio limit 100 MB; artwork limit 10 MB. Saving does not publish anything.</small></p><div class="controls"><button class="primary" id="save" type="submit">Save private draft</button><button id="cancel" type="button" hidden>Cancel edit</button></div></form>
 <p id="status" role="status" aria-live="polite"></p><h3>My drafts</h3><div id="drafts" class="grid"></div>
 </section>
+<section class="section"><div class="eyebrow">PRIVATE RELEASE PLANNING</div><h2>Album &amp; release manager</h2><p>Assemble saved recordings into an ordered release. Plans remain on this browser and never publish automatically.</p><form id="planForm"><div class="formgrid"><label>Release name<input id="planTitle" required maxlength="100"></label><label>Artist<input id="planArtist" required maxlength="100"></label><label>Format<select id="planType"><option>Single</option><option>EP</option><option>Album</option></select></label><label>Target release date<input id="planDate" type="date"></label><label>Label<input id="planLabel" maxlength="100" value="NorthLeftChef Records"></label><label>Distributor (optional)<input id="planDistributor" maxlength="100"></label><label>UPC (if assigned)<input id="planUPC" maxlength="14" inputmode="numeric"></label><label>Licensing notes<textarea id="planLicense" maxlength="2000"></textarea></label></div><h3>Track order</h3><div class="controls"><select id="planTrack" aria-label="Choose saved track"></select><button type="button" id="planAdd">Add track</button></div><div id="planOrder"></div><h3>Preparation checklist</h3><label class="check"><input type="checkbox" id="planMaster">Masters reviewed</label><label class="check"><input type="checkbox" id="planArtwork">Artwork reviewed</label><label class="check"><input type="checkbox" id="planCredits">Credits reviewed</label><label class="check"><input type="checkbox" id="planRights">Rights documentation reviewed</label><p><small>Checklist entries are your own declarations, not independent verification. A target date is not a scheduled publication.</small></p><div class="controls"><button class="primary" id="planSave" disabled>Save release plan</button><button type="button" id="planReset">New plan</button></div></form><p id="planStatus" role="status"></p><div id="plans" class="grid"></div></section>
 <section class="section"><h2>Music sales &amp; licensing</h2><p>Not open yet. Releases must be approved and licensing terms established before purchases, downloads for sale or commercial licensing are offered.</p><small>No checkout, public uploads, broadcast or payment collection is enabled.</small></section>
 </main><footer>NorthLeftChef · A project of 1AGEthe3rd Virtual Studio. Local drafts are not backups; keep the original audio and artwork files.</footer>
 <script type="module">
@@ -100,10 +101,10 @@ function renderPublic(){
   for(const r of records){card($('publicCatalog'),r);if(!artists.has(r.artist))artists.set(r.artist,r.bio||'');}
   for(const [name,bio] of artists){const profile=node('div',undefined,$('artists'));profile.className='artist';node('strong',name,profile);if(bio)node('p',bio,profile);}
 }
-function openDatabase(){return new Promise((resolve,reject)=>{const request=indexedDB.open('nlc-records-private-v1',1);request.onupgradeneeded=()=>{request.result.createObjectStore('drafts',{keyPath:'id'});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('Close other Records tabs and reload.'));});}
+function openDatabase(){return new Promise((resolve,reject)=>{const request=indexedDB.open('nlc-records-private-v1',2);request.onupgradeneeded=()=>{for(const name of ['drafts','plans'])if(!request.result.objectStoreNames.contains(name))request.result.createObjectStore(name,{keyPath:'id'});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('Close other Records tabs and reload.'));});}
 function write(method,value){return new Promise((resolve,reject)=>{const tx=database.transaction('drafts','readwrite');tx.objectStore('drafts')[method](value);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Storage failed'));tx.onabort=()=>reject(tx.error||new Error('Storage aborted'));});}
 function allDrafts(){return new Promise((resolve,reject)=>{const r=database.transaction('drafts','readonly').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
-async function renderDrafts(){const records=await allDrafts();for(const a of $('drafts').querySelectorAll('audio'))a.pause();revokeDraftUrls();$('drafts').replaceChildren();if(!records.length){node('p','No private drafts yet.',$('drafts')).className='empty';return;}records.sort((a,b)=>b.updated-a.updated).forEach(r=>card($('drafts'),r,true));}
+async function renderDrafts(){const records=await allDrafts();refreshPlanTracks(records);for(const a of $('drafts').querySelectorAll('audio'))a.pause();revokeDraftUrls();$('drafts').replaceChildren();if(!records.length){node('p','No private drafts yet.',$('drafts')).className='empty';return;}records.sort((a,b)=>b.updated-a.updated).forEach(r=>card($('drafts'),r,true));if(database)await renderPlans();}
 const fields=['title','artist','type','track','credits','bio','genre','description'];
 function resetForm(){editing=null;$('releaseForm').reset();$('save').textContent='Save private draft';$('cancel').hidden=true;}
 function editDraft(r){editing=r;for(const key of fields)$(key).value=r[key]||'';$('rights').checked=!!r.rightsDeclared;$('audio').value='';$('art').value='';$('save').textContent='Update draft';$('cancel').hidden=false;status('Editing '+r.title+' — existing files retained unless replaced.');$('releaseForm').scrollIntoView({block:'start'});}
@@ -128,9 +129,55 @@ $('releaseForm').onsubmit=async event=>{
   }catch(e){status('Could not save draft: '+e.message);}
   finally{busy=false;$('save').disabled=!database;}
 };
+// Build 016: local release plans reference existing drafts without duplicating media.
+let planId=null,planOrder=[],planDrafts=new Map(),planBusy=false;
+const planFields=['Title','Artist','Type','Date','Label','Distributor','UPC','License'],planChecks=['Master','Artwork','Credits','Rights'];
+function planMessage(s){$('planStatus').textContent=s;}
+function refreshPlanTracks(records){
+ planDrafts=new Map(records.map(r=>[r.id,r]));const select=$('planTrack');select.replaceChildren();
+ for(const r of records){const option=node('option',r.track+' — '+r.artist,select);option.value=r.id;}
+ $('planAdd').disabled=!records.length;drawPlanOrder();
+}
+function drawPlanOrder(){
+ const root=$('planOrder');root.replaceChildren();
+ planOrder.forEach((id,i)=>{const row=node('div',undefined,root);row.className='controls';node('span',(i+1)+'. '+(planDrafts.get(id)?.track||'Missing draft'),row);
+ for(const [label,delta] of [['↑',-1],['↓',1]]){const b=action(row,label,()=>{const j=i+delta;if(j<0||j>=planOrder.length)return;[planOrder[i],planOrder[j]]=[planOrder[j],planOrder[i]];drawPlanOrder();});}
+ action(row,'Remove',()=>{planOrder.splice(i,1);drawPlanOrder();});
+ });
+}
+function planStore(method,value){return new Promise((resolve,reject)=>{const tx=database.transaction('plans',method==='getAll'?'readonly':'readwrite'),store=tx.objectStore('plans'),request=method==='getAll'?store.getAll():store[method](value);tx.oncomplete=()=>resolve(request.result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Plan storage failed'));});}
+function planIssues(p,drafts){
+ const issues=[];if(!p.Title||!p.Artist)issues.push('Release name and artist required');
+ if(!p.order.length)issues.push('Add at least one track');
+ if(p.Type==='Single'&&p.order.length!==1)issues.push('Single requires one track in this planner');
+ if(p.order.some(id=>!drafts.has(id)))issues.push('Missing track draft');
+ if(p.order.some(id=>{const d=drafts.get(id);return d&&(!d.audio||!d.credits||!d.rightsDeclared);}))issues.push('Incomplete track information');
+ if(!planChecks.every(k=>p.checks[k]))issues.push('Review checklist incomplete');
+ if(p.UPC&&!/^\d{12,14}$/.test(p.UPC))issues.push('Check assigned product code');
+ return issues;
+}
+function resetPlan(){planId=null;planOrder=[];$('planForm').reset();drawPlanOrder();}
+function editPlan(p){planId=p.id;planOrder=p.order.slice();for(const k of planFields)$('plan'+k).value=p[k]||'';for(const k of planChecks)$('plan'+k).checked=!!p.checks[k];drawPlanOrder();$('planForm').scrollIntoView({block:'start'});}
+function exportPlan(p){
+ const tracks=p.order.map((id,i)=>{const d=planDrafts.get(id);return d?{number:i+1,title:d.track,artist:d.artist,credits:d.credits,genre:d.genre,audioFilename:d.audio?.name||null,artFilename:d.art?.name||null,rightsDeclared:d.rightsDeclared,rightsVerified:false}:{number:i+1,missing:true};});
+ const manifest={...p,tracks,status:'draft',rightsVerified:false,issues:planIssues(p,planDrafts)};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(manifest,null,2)],{type:'application/json'})),a=node('a',undefined,document.body);a.href=url;a.download='nlc-release-plan-'+p.id+'.json';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function renderPlans(){const root=$('plans');root.replaceChildren();for(const p of await planStore('getAll')){
+ const card=node('article',undefined,root);node('h3',p.Title,card);node('p',p.Artist+' · '+p.Type+' · '+p.order.length+' tracks',card);node('p',p.Date?'Target: '+p.Date:'No target date',card);
+ const issues=planIssues(p,planDrafts);node('small',issues.length?issues.join(' · '):'Preparation checklist complete — not approved or published',card);
+ const controls=node('div',undefined,card);controls.className='controls';action(controls,'Edit',()=>editPlan(p));action(controls,'Export manifest',()=>exportPlan(p));action(controls,'Delete',async()=>{if(!confirm('Delete this plan? Track drafts remain.'))return;try{await planStore('delete',p.id);if(planId===p.id)resetPlan();await renderPlans();}catch(e){planMessage(e.message);}});
+ }}
+$('planAdd').onclick=()=>{const id=$('planTrack').value;if(planDrafts.has(id)&&!planOrder.includes(id)&&planOrder.length<50){planOrder.push(id);drawPlanOrder();}};
+$('planReset').onclick=resetPlan;
+$('planForm').onsubmit=async e=>{e.preventDefault();if(!database||planBusy)return;planBusy=true;$('planSave').disabled=true;try{
+ const p={id:planId||crypto.randomUUID(),order:planOrder.slice(),checks:{},updated:Date.now()};for(const k of planFields)p[k]=$('plan'+k).value.trim();for(const k of planChecks)p.checks[k]=$('plan'+k).checked;
+ if(!p.Title||!p.Artist)throw Error('Enter release name and artist');
+ await planStore('put',p);planId=p.id;await renderPlans();planMessage('Private plan saved. Nothing published.');
+ }catch(e){planMessage(e.message);}finally{planBusy=false;$('planSave').disabled=false;}};
 $('save').disabled=true;
 renderPublic();renderCollection();
-try{database=await openDatabase();await renderDrafts();$('save').disabled=false;}
+try{database=await openDatabase();await renderDrafts();await renderPlans();$('planSave').disabled=false;$('save').disabled=false;}
 catch(e){status('Private storage unavailable: '+e.message+' Keep your source files.');}
 addEventListener('pagehide',()=>{for(const a of document.querySelectorAll('audio'))a.pause();revokeDraftUrls();});
 addEventListener('pageshow',event=>{if(event.persisted&&database)renderDrafts().catch(e=>status(e.message));});
