@@ -6,6 +6,7 @@
 <header><svg width="58" height="58" viewBox="0 0 100 100" aria-label="Provisional NorthLeftChef logo"><rect width="100" height="100" rx="10" fill="#000"/><path d="M23 27V73H71Z" fill="none" stroke="#8500ff" stroke-width="3" stroke-linejoin="round"/><circle cx="49.5" cy="53" r="19.5" fill="#ff9000"/><circle cx="60.5" cy="45.5" r="3.2" fill="#000"/><path d="M50 9L65 31H35Z" fill="#ff1493"/></svg><div><strong>NORTHLEFTCHEF</strong><div class="eyebrow">RECORDS</div></div><nav><a href="../">Return to venue</a><a href="../studio-007/">Studio 007</a></nav></header>
 <main><div class="hero"><div class="eyebrow">ACID LOFI · NORTHWEST FLAVORS</div><h1>NorthLeftChef Records</h1><p>Independent original music, artwork and visual experiences from NorthLeftChef.</p><a href="https://1age.space/hq1/?return=hq1-northleftchef&amp;nlc=1">Explore Soul District in 1AGE World</a></div>
 <section class="section" aria-labelledby="public-title"><h2 id="public-title">Listening room</h2><p>Approved public releases from NorthLeftChef.</p><div id="publicCatalog" class="grid"><p class="empty">No public releases have been published yet.</p></div></section>
+<section class="section" aria-labelledby="collection-title"><div class="eyebrow">DEVELOPMENT COLLECTION · NOT RELEASED</div><h2 id="collection-title">Acid Lofi Collection 001</h2><p>Four editable original starter compositions for the NorthLeftChef production workflow. Working titles and artwork directions are provisional. Open a groove in Studio 007, customize it, and export your recording and cover before preparing a release.</p><div class="grid" id="collectionGrid"></div></section>
 <section class="section"><h2>Artists</h2><div id="artists"><p class="empty">Artist profiles will appear with approved releases.</p></div></section>
 <section class="section"><div class="eyebrow">PRIVATE · THIS BROWSER ONLY</div><h2>Release desk</h2><p>Prepare your original recordings, credits and cover artwork. Drafts are stored locally on this device, not uploaded, published or synced. Anyone using this browser profile may be able to view them.</p>
 <form id="releaseForm"><div class="formgrid">
@@ -27,6 +28,7 @@
 </main><footer>NorthLeftChef · A project of 1AGEthe3rd Virtual Studio. Local drafts are not backups; keep the original audio and artwork files.</footer>
 <script type="module">
 import { releases } from './catalog.mjs';
+import { collection, collectionTrack, collectionTitle } from './collection-001.mjs';
 const $=id=>document.getElementById(id);
 const status=message=>{$('status').textContent=message;};
 let database,editing=null,busy=false;
@@ -58,6 +60,36 @@ function card(parent,r,privateDraft=false){
     action(buttons,'Edit',()=>editDraft(r));
     action(buttons,'Export credits',()=>exportMetadata(r));
     action(buttons,'Delete',async()=>{if(!confirm('Delete this local draft?'))return;try{await write('delete',r.id);if(editing?.id===r.id)resetForm();await renderDrafts();status('Draft deleted.');}catch(e){status('Delete failed: '+e.message);}});
+  }
+}
+function prefillCollection(track){
+  if(editing){status('Finish or cancel the current edit before choosing another composition.');return;}
+  if(['title','artist','track','credits','description'].some(id=>$(id).value.trim())||$('audio').files.length||$('art').files.length||$('rights').checked){
+    if(!confirm('Replace the current unsaved form with the selected working title?'))return;
+  }
+  resetForm();
+  $('title').value=collectionTitle;$('track').value=track.title;$('type').value='EP';$('genre').value='Acid Lofi';
+  $('description').value=track.description+' Working composition; suggested HQ1 camera: '+track.scene+'.';
+  // Never pre-fill ownership, authorship, consent or rights verification.
+  $('rights').checked=false;
+  status('Working title added. Attach your exported recording and artwork, enter actual credits, and review rights before saving.');
+  $('releaseForm').scrollIntoView({block:'start'});
+}
+function renderCollection(){
+  const root=$('collectionGrid');
+  for(const track of collection){
+    const item=node('article',undefined,root),cover=node('div','ACID LOFI',item);
+    cover.className='cover';cover.style.background=track.colors[0];cover.style.color=track.colors[1];cover.style.borderColor=track.colors[2];
+    node('h3',track.title,item);node('p',track.bpm+' BPM · '+track.description,item);
+    node('small','Suggested HQ1 shot: '+track.scene,item);
+    const actions=node('div',undefined,item);actions.className='controls';
+    const link=node('a','Open in Studio 007',actions);link.href='../studio-007/?collectionTrack='+encodeURIComponent(track.id);
+    action(actions,'Prepare draft',()=>prefillCollection(track));
+  }
+  const requested=collectionTrack(new URLSearchParams(location.search).get('collectionTrack'));
+  if(requested){
+    $('title').value=collectionTitle;$('track').value=requested.title;$('type').value='EP';$('genre').value='Acid Lofi';
+    $('description').value=requested.description+' Working composition; suggested HQ1 camera: '+requested.scene+'.';
   }
 }
 function renderPublic(){
@@ -97,7 +129,7 @@ $('releaseForm').onsubmit=async event=>{
   finally{busy=false;$('save').disabled=!database;}
 };
 $('save').disabled=true;
-renderPublic();
+renderPublic();renderCollection();
 try{database=await openDatabase();await renderDrafts();$('save').disabled=false;}
 catch(e){status('Private storage unavailable: '+e.message+' Keep your source files.');}
 addEventListener('pagehide',()=>{for(const a of document.querySelectorAll('audio'))a.pause();revokeDraftUrls();});
