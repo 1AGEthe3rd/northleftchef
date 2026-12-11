@@ -63,7 +63,9 @@ html,body,.app,.work,.panel,.content{background-image:none!important}
 #arranger{width:min(780px,94vw);max-height:88dvh;overflow:auto;color:#f8eaff;background:#150d23;border:1px solid #9557c9;border-radius:18px;padding:18px}#arranger::backdrop{background:#000b}#arranger h2{margin:0;color:#ff9a32}#arranger p{color:#d7b9ec;font-size:14px}#arranger select,#arranger input{background:#211332;color:white;border:1px solid #8252a7;border-radius:8px;min-height:38px;padding:5px}#arranger input[type=checkbox]{min-height:auto;width:18px;height:18px;accent-color:#1bfd9c}.arr-row{display:grid;grid-template-columns:minmax(85px,1fr) 65px repeat(4,minmax(42px,1fr));gap:5px;align-items:center;padding:8px 0;border-bottom:1px solid #452a60;font-size:13px}.arr-row input[type=number]{width:60px}.arr-row label{text-align:center}.arr-row strong{color:#f0c5ff}.arr-chords,.arr-actions,.arr-mix{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.arr-chords label,.arr-mix label{display:grid;gap:4px;font-size:13px}.arr-chords select{min-width:84px}.arr-actions button{border-color:#a35de8}.arr-mix input{width:105px}.arr-scroll{overflow-x:auto}.arr-table{min-width:370px}#songMode[aria-pressed=true]{border-color:#ff9a32;color:#ff9a32}
 
 #mixer{width:min(900px,95vw);max-height:88dvh;overflow:auto;color:#f8eaff;background:#150d23;border:1px solid #9557c9;border-radius:18px;padding:18px}#mixer::backdrop{background:#000b}#mixer h2{color:#ff9a32;margin:0}#mixer p{font-size:14px;color:#d7b9ec}.mix-scroll{overflow-x:auto}.mix-strips{display:grid;grid-template-columns:repeat(8,minmax(90px,1fr));gap:7px;min-width:740px}.mix-strip{border:1px solid #553875;background:#211332;border-radius:12px;padding:9px 5px;display:grid;gap:9px;justify-items:center}.mix-strip strong{font-size:12px;text-align:center}.mix-strip label{font-size:12px;display:grid;gap:3px;text-align:center;width:100%}.mix-strip input{width:100%;accent-color:#1bfd9c}.mix-strip button{font-size:12px;min-height:35px;padding:4px 8px;border-color:#8753b4}.mix-strip button[aria-pressed=true]{background:#b34d9a;color:#fff}.mix-master{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:12px 0}.mix-master label{display:grid;gap:4px;font-size:14px}.mix-master input{width:100%;accent-color:#1bfd9c}.mix-meter{display:grid;grid-template-columns:18px 1fr 82px;gap:8px;align-items:center;font-size:12px;margin:6px 0}.mix-meter meter{width:100%;height:18px}.mix-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mix-check{display:flex;align-items:center;gap:8px;font-size:14px}.mix-check input{width:18px;height:18px}.mix-strip input:focus-visible,#mixer input:focus-visible{outline:2px solid #1bfd9c}
-</style></head><body><div class="app"><header class="bar"><span class="brand">◉ NLC STUDIO 007</span><button id="play" class="transport play" aria-label="Play">▶</button><button id="stop" class="transport stop" aria-label="Stop">■</button><button id="showDrums" class="viewtab" aria-pressed="true">🥁 Drums</button><button id="showSynth" class="viewtab" aria-pressed="false">🎹 Synth</button><label class="small">BPM <input id="bpm" type="number" min="45" max="180" value="82" style="width:67px;background:#111;color:#fff;border:1px solid #397b61;border-radius:10px;padding:8px"></label><label class="small">Keyboard <select id="mode"><option value="synth">Synth</option><option value="drums">Drums</option></select></label><button id="save">Save project</button><label class="small">Bars <select id="bars"><option>4</option><option selected>8</option><option>16</option></select></label><button id="export">Export WAV</button><button id="songMode" aria-pressed="false">Loop mode</button><button id="arrange">Arrange</button><button id="openMixer">Mixer</button><button id="load">Load project</button><button id="full">⛶ Full screen</button></header><section class="collection-tools" aria-label="Acid Lofi Collection 001"><label>Collection 001 <select id="collectionTrack" aria-label="Choose working composition"></select></label><button id="loadCollection">Load groove</button><button id="coverExport" disabled>Cover PNG</button><a id="releaseDesk" href="../records/">Release desk</a><span id="collectionInfo" class="collection-info">Choose an editable original starter groove. Save your current project first.</span></section><main class="work"><section class="panel drum" id="drumPanel"><div class="head">● Drum Machine <span class="tools"><button data-min="drumPanel" aria-label="Minimize drums">−</button><button data-max="drumPanel" aria-label="Maximize drums">□</button></span></div><div class="content"><div class="controls"><label>Kit <select id="kit"><option value="dust">Dusty Tape</option><option value="space">Space Rock</option><option value="arcade">Arcade Dust</option><option value="lofi">Northwest Lofi</option></select></label><button id="remix">✦ Remix</button><button id="clear">Clear</button></div><div class="scroll"><div class="steps" id="steps"></div></div><div class="pads" id="pads"></div><p class="hint">Drum keys: A S D F. Tap steps to build your groove.</p></div></section><section class="panel synth" id="synthPanel" hidden><div class="head">● Psychedelic Synth <span class="tools"><button data-min="synthPanel" aria-label="Minimize synth">−</button><button data-max="synthPanel" aria-label="Maximize synth">□</button></span></div><div class="content"><div class="controls"><label>Preset <select id="preset"><option value="organ">1969 Cosmic Organ</option><option value="pad">Moonlight Pad</option><option value="acid">Acid Bass</option><option value="arcade">Arcade Dream</option><option value="piano">Dusty Electric Piano</option><option value="bass">Warm Tape Bass</option></select></label><label>Octave <select id="octave"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label></div><div class="controls"><label>Reverb <input id="reverb" type="range" min="0" max="100" value="32"></label><label>Flanger <input id="flanger" type="range" min="0" max="100" value="35"></label><label>Pan <input id="pan" type="range" min="-100" max="100" value="0"></label><label>Delay <input id="delay" type="range" min="0" max="100" value="22"></label><label>Vinyl <input id="vinyl" type="range" min="0" max="100" value="15"></label></div><p class="sub">Hold keys to play. Set notes in the melody sequencer to include them in saved projects and WAV exports.</p><div class="export-controls"><strong>Melody · 16 steps</strong><button id="clearMelody">Clear notes</button></div><div class="melody-scroll"><div class="melody-grid" id="melody"></div></div><div class="keys" id="keys"></div><p class="hint">Synth keys: Z S X D C V G B H N J M (chromatic). Switch to Drums to use A S D F for drum pads.</p></div></section></main><footer class="status" id="status" role="status">Ready · Tap Play or press an instrument key to enable audio.</footer></div><dialog id="arranger" aria-labelledby="arrangerTitle"><h2 id="arrangerTitle">Song arranger</h2><p>Choose section lengths and instrument layers. Song mode plays once with an effects tail. Loop mode keeps the original sequencer.</p><div class="arr-scroll"><div class="arr-table" id="arrSections"></div></div><h3>Four-bar chord progression</h3><div class="arr-chords" id="arrChords"></div><p>Chords repeat every four bars. Bass follows their roots. Your melody is unchanged; choose notes and chords that sound good together.</p><div class="arr-mix"><label>Bass level<input id="bassMix" type="range" min="0" max="100" value="65"></label><label>Chord level<input id="chordMix" type="range" min="0" max="100" value="45"></label></div><p id="arrLength" role="status"></p><div class="arr-actions"><button id="arrReset" type="button">Reset arrangement</button><button id="arrUse" type="button">Use song mode</button><button id="arrClose" type="button">Close</button></div></dialog><dialog id="mixer" aria-labelledby="mixTitle"><h2 id="mixTitle">NLC Mixing Desk</h2><p>Adjust the individual channels while listening. Open Song mode for the bass and chord accompaniment. The master chain applies to the complete stereo mix.</p><div class="mix-scroll"><div class="mix-strips" id="mixStrips"></div></div><h3>Mastering</h3><div class="mix-master" id="mixMaster"></div><div class="mix-meter"><span>L</span><meter id="meterL" min="0" max="1" low=".35" high=".85" optimum=".5" value="0"></meter><span id="peakL">−∞ dBFS</span></div><div class="mix-meter"><span>R</span><meter id="meterR" min="0" max="1" low=".35" high=".85" optimum=".5" value="0"></meter><span id="peakR">−∞ dBFS</span></div><p id="mixNotice" role="status">Play the beat to monitor sample peaks. These are not true-peak or LUFS measurements.</p><label class="mix-check"><input type="checkbox" id="normalizeWav">Peak-normalize exported WAV to −1 dBFS (sample peak)</label><p>Normalization is applied only at export. It does not guarantee streaming-platform loudness or prevent intersample peaks.</p><div class="mix-actions"><button id="mixPlay" type="button">Play</button><button id="mixStop" type="button">Stop</button><button id="mixReset" type="button">Reset mix</button><button id="mixClose" type="button">Close</button></div></dialog><script type="module">
+
+#recording{width:min(850px,94vw);max-height:88dvh;overflow:auto;color:#f8eaff;background:#150d23;border:1px solid #9557c9;border-radius:18px;padding:18px}#recording::backdrop{background:#000b}#recording h2{color:#ff9a32;margin:0}#recording p{font-size:14px;color:#d7b9ec}.rec-track{border:1px solid #553875;background:#211332;border-radius:12px;padding:12px;margin:8px 0;display:grid;gap:8px}.rec-track strong{overflow-wrap:anywhere}.rec-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rec-controls label{display:grid;gap:3px;font-size:12px}.rec-controls input[type=number]{width:82px;background:#100919;border:1px solid #8252a7;color:#fff;border-radius:8px;padding:6px}.rec-controls input[type=range]{width:100px}.rec-controls button{font-size:13px;min-height:38px;padding:5px 10px}.rec-controls button[aria-pressed=true],#recordArm[aria-pressed=true]{border-color:#ff5b83;background:#70213d;color:#fff}.rec-timeline{height:9px;background:#39224c;border-radius:5px;position:relative;overflow:hidden}.rec-timeline span{position:absolute;height:100%;background:#1bfd9c;border-radius:4px}.rec-empty{color:#b79fc7;font-size:13px}#recording input[type=file]{max-width:100%}
+</style></head><body><div class="app"><header class="bar"><span class="brand">◉ NLC STUDIO 007</span><button id="play" class="transport play" aria-label="Play">▶</button><button id="stop" class="transport stop" aria-label="Stop">■</button><button id="showDrums" class="viewtab" aria-pressed="true">🥁 Drums</button><button id="showSynth" class="viewtab" aria-pressed="false">🎹 Synth</button><label class="small">BPM <input id="bpm" type="number" min="45" max="180" value="82" style="width:67px;background:#111;color:#fff;border:1px solid #397b61;border-radius:10px;padding:8px"></label><label class="small">Keyboard <select id="mode"><option value="synth">Synth</option><option value="drums">Drums</option></select></label><button id="save">Save project</button><label class="small">Bars <select id="bars"><option>4</option><option selected>8</option><option>16</option></select></label><button id="export">Export WAV</button><button id="songMode" aria-pressed="false">Loop mode</button><button id="arrange">Arrange</button><button id="openMixer">Mixer</button><button id="openRecording">Tracks</button><button id="recordArm" aria-pressed="false">Record keys</button><button id="load">Load project</button><button id="full">⛶ Full screen</button></header><section class="collection-tools" aria-label="Acid Lofi Collection 001"><label>Collection 001 <select id="collectionTrack" aria-label="Choose working composition"></select></label><button id="loadCollection">Load groove</button><button id="coverExport" disabled>Cover PNG</button><a id="releaseDesk" href="../records/">Release desk</a><span id="collectionInfo" class="collection-info">Choose an editable original starter groove. Save your current project first.</span></section><main class="work"><section class="panel drum" id="drumPanel"><div class="head">● Drum Machine <span class="tools"><button data-min="drumPanel" aria-label="Minimize drums">−</button><button data-max="drumPanel" aria-label="Maximize drums">□</button></span></div><div class="content"><div class="controls"><label>Kit <select id="kit"><option value="dust">Dusty Tape</option><option value="space">Space Rock</option><option value="arcade">Arcade Dust</option><option value="lofi">Northwest Lofi</option></select></label><button id="remix">✦ Remix</button><button id="clear">Clear</button></div><div class="scroll"><div class="steps" id="steps"></div></div><div class="pads" id="pads"></div><p class="hint">Drum keys: A S D F. Tap steps to build your groove.</p></div></section><section class="panel synth" id="synthPanel" hidden><div class="head">● Psychedelic Synth <span class="tools"><button data-min="synthPanel" aria-label="Minimize synth">−</button><button data-max="synthPanel" aria-label="Maximize synth">□</button></span></div><div class="content"><div class="controls"><label>Preset <select id="preset"><option value="organ">1969 Cosmic Organ</option><option value="pad">Moonlight Pad</option><option value="acid">Acid Bass</option><option value="arcade">Arcade Dream</option><option value="piano">Dusty Electric Piano</option><option value="bass">Warm Tape Bass</option></select></label><label>Octave <select id="octave"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label></div><div class="controls"><label>Reverb <input id="reverb" type="range" min="0" max="100" value="32"></label><label>Flanger <input id="flanger" type="range" min="0" max="100" value="35"></label><label>Pan <input id="pan" type="range" min="-100" max="100" value="0"></label><label>Delay <input id="delay" type="range" min="0" max="100" value="22"></label><label>Vinyl <input id="vinyl" type="range" min="0" max="100" value="15"></label></div><p class="sub">Hold keys to play. Set notes in the melody sequencer to include them in saved projects and WAV exports.</p><div class="export-controls"><strong>Melody · 16 steps</strong><button id="clearMelody">Clear notes</button></div><div class="melody-scroll"><div class="melody-grid" id="melody"></div></div><div class="keys" id="keys"></div><p class="hint">Synth keys: Z S X D C V G B H N J M (chromatic). Switch to Drums to use A S D F for drum pads.</p></div></section></main><footer class="status" id="status" role="status">Ready · Tap Play or press an instrument key to enable audio.</footer></div><dialog id="arranger" aria-labelledby="arrangerTitle"><h2 id="arrangerTitle">Song arranger</h2><p>Choose section lengths and instrument layers. Song mode plays once with an effects tail. Loop mode keeps the original sequencer.</p><div class="arr-scroll"><div class="arr-table" id="arrSections"></div></div><h3>Four-bar chord progression</h3><div class="arr-chords" id="arrChords"></div><p>Chords repeat every four bars. Bass follows their roots. Your melody is unchanged; choose notes and chords that sound good together.</p><div class="arr-mix"><label>Bass level<input id="bassMix" type="range" min="0" max="100" value="65"></label><label>Chord level<input id="chordMix" type="range" min="0" max="100" value="45"></label></div><p id="arrLength" role="status"></p><div class="arr-actions"><button id="arrReset" type="button">Reset arrangement</button><button id="arrUse" type="button">Use song mode</button><button id="arrClose" type="button">Close</button></div></dialog><dialog id="mixer" aria-labelledby="mixTitle"><h2 id="mixTitle">NLC Mixing Desk</h2><p>Adjust the individual channels while listening. Open Song mode for the bass and chord accompaniment. The master chain applies to the complete stereo mix.</p><div class="mix-scroll"><div class="mix-strips" id="mixStrips"></div></div><h3>Mastering</h3><div class="mix-master" id="mixMaster"></div><div class="mix-meter"><span>L</span><meter id="meterL" min="0" max="1" low=".35" high=".85" optimum=".5" value="0"></meter><span id="peakL">−∞ dBFS</span></div><div class="mix-meter"><span>R</span><meter id="meterR" min="0" max="1" low=".35" high=".85" optimum=".5" value="0"></meter><span id="peakR">−∞ dBFS</span></div><p id="mixNotice" role="status">Play the beat to monitor sample peaks. These are not true-peak or LUFS measurements.</p><label class="mix-check"><input type="checkbox" id="normalizeWav">Peak-normalize exported WAV to −1 dBFS (sample peak)</label><p>Normalization is applied only at export. It does not guarantee streaming-platform loudness or prevent intersample peaks.</p><div class="mix-actions"><button id="mixPlay" type="button">Play</button><button id="mixStop" type="button">Stop</button><button id="mixReset" type="button">Reset mix</button><button id="mixClose" type="button">Close</button></div></dialog><dialog id="recording" aria-labelledby="recTitle"><h2 id="recTitle">NLC Recording Studio</h2><p>Record keyboard takes from the beginning of the song, or import your own authorized recordings. Tracks play in Song mode only. Keyboard timing follows the song tempo; imported audio keeps its original speed.</p><div class="rec-controls"><button id="recStart" type="button">Record keyboard take</button><button id="recClose" type="button">Close</button></div><h3>Keyboard takes</h3><div id="recTakes"></div><h3>Audio tracks</h3><label>Import audio (up to 8 MB, 30 seconds per clip)<input type="file" id="recImport" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac"></label><div id="recClips"></div><p id="recStatus" role="status"></p><p>Up to four keyboard takes and three audio clips. Project downloads include the imported audio files. Everything stays in this browser until you save or export. Microphone recording is not enabled.</p></dialog><script type="module">
 import {collection,collectionTrack,collectionTitle} from '../records/collection-001.mjs';
 'use strict';
 const $=id=>document.getElementById(id),names=['Tape Kick','Dust Snare','Vinyl Hat','Space Clap'],drumKeys=['a','s','d','f'],synthKeys=['z','s','x','d','c','v','g','b','h','n','j','m'];
@@ -179,8 +181,8 @@ function noteVoice(g,n,t,s,length=null,live=false){
   if(length!==null)release(t+Math.max(attack+.02,length));
   return {release};
 }
-function startNote(n){if(held.has(n))return;try{init();ctx.resume().catch(()=>{});held.set(n,noteVoice(graph,n,ctx.currentTime+.005,settings(),null,true));document.querySelector('[data-note="'+n+'"]')?.classList.add('pressed');}catch(e){$('status').textContent='Audio unavailable: '+e.message;}}
-function endNote(n){const v=held.get(n);if(!v)return;v.release(ctx.currentTime+.008);held.delete(n);document.querySelector('[data-note="'+n+'"]')?.classList.remove('pressed');}
+function startNote(n){if(held.has(n))return;try{init();ctx.resume().catch(()=>{});const s=settings();held.set(n,noteVoice(graph,n,ctx.currentTime+.005,s,null,true));captureKeyDown(n,s);document.querySelector('[data-note="'+n+'"]')?.classList.add('pressed');}catch(e){$('status').textContent='Audio unavailable: '+e.message;}}
+function endNote(n){const v=held.get(n);if(!v)return;captureKeyUp(n);v.release(ctx.currentTime+.008);held.delete(n);document.querySelector('[data-note="'+n+'"]')?.classList.remove('pressed');}
 function scheduleStep(g,p,m,j,t,s,live=false){
   p.forEach((row,i)=>{if(row[j])voiceDrum(g,i,t,s,j,live);});
   if(m[j]>=0)noteVoice(g,m[j],t,s,60/s.bpm/4*.86,live);
@@ -273,6 +275,144 @@ function mountMixer(){
  $('mixReset').onclick=()=>{if(confirm('Reset all mixer and mastering settings?')){mixer=defaultMixer();renderMixer();effects();}};
  renderMixer();
 }
+// Build 012 — local multitrack recording. No microphone, upload or remote storage.
+const maxTakes=4,maxClips=3,maxNotes=512,maxClipBytes=8*1024*1024,maxClipSeconds=30,maxProjectBytes=36*1024*1024;
+const recordPresets=['organ','pad','acid','arcade','piano','bass'];
+let takes=[],clips=[],capture=null,recordEpoch=0,importBusy=false,projectBusy=false;
+const recPending=new Map();
+function setRecStatus(message){$('recStatus').textContent=message;$('status').textContent=message;}
+function recButton(){
+ $('recordArm').textContent=capture?'Finish take':'Record keys';$('recordArm').setAttribute('aria-pressed',String(!!capture));
+}
+function noteTime(){
+ if(!capture||!ctx)return 0;
+ return clamp((ctx.currentTime-capture.origin)*capture.bpm/60,0,capture.beats);
+}
+function captureKeyDown(n,s){
+ if(!capture||capture.notes.length+recPending.size>=maxNotes||recPending.has(n))return;
+ const at=noteTime();if(at>=capture.beats)return;
+ recPending.set(n,{n,at,preset:s.preset,octave:s.octave});
+}
+function captureKeyUp(n){
+ const pending=recPending.get(n);if(!pending||!capture)return;
+ recPending.delete(n);const remaining=capture.beats-pending.at;
+ if(remaining<=0)return;
+ capture.notes.push({...pending,duration:Math.min(remaining,Math.max(.02,noteTime()-pending.at))});
+}
+function finishCapture(){
+ if(!capture)return false;
+ for(const n of [...recPending.keys()])captureKeyUp(n);
+ const recorded=capture;capture=null;recPending.clear();recButton();
+ if(recorded.notes.length&&takes.length<maxTakes){
+  takes.push({name:'Keyboard take '+(takes.length+1),level:75,pan:0,mute:false,notes:recorded.notes.sort((a,b)=>a.at-b.at)});
+  renderRecording();setRecStatus('Saved keyboard take · '+recorded.notes.length+' notes. Play Song mode to hear it.');return true;
+ }
+ setRecStatus('No keyboard notes recorded.');return false;
+}
+async function beginCapture(){
+ if(capture){stop();return;}
+ if(takes.length>=maxTakes){setRecStatus('Remove a take before recording another.');return;}
+ if(importBusy||projectBusy)return;
+ const epoch=++recordEpoch;
+ stop();arrangement.mode='song';updateArrangementInfo();view('synth');
+ $('recording').close();
+ try{
+  init();await ctx.resume();if(epoch!==recordEpoch||document.hidden)return;
+  capture={origin:0,bpm:settings().bpm,beats:songBars()*4,notes:[]};recPending.clear();
+  await play();
+  if(capture&&(!timer||capture.origin===0)){capture=null;recButton();setRecStatus('Could not start recording.');return;}
+  recButton();if(capture)setRecStatus('Recording keyboard · play notes, then Finish take or Stop.');
+ }catch(e){capture=null;recButton();setRecStatus('Recording unavailable: '+e.message);}
+}
+function validTake(t){
+ return !!t&&typeof t.name==='string'&&t.name.length<=100&&Number.isFinite(t.level)&&t.level>=0&&t.level<=100&&Number.isFinite(t.pan)&&t.pan>=-100&&t.pan<=100&&typeof t.mute==='boolean'&&Array.isArray(t.notes)&&t.notes.length<=maxNotes&&t.notes.every(n=>n&&Number.isInteger(n.n)&&n.n>=0&&n.n<12&&Number.isFinite(n.at)&&n.at>=0&&n.at<128&&Number.isFinite(n.duration)&&n.duration>0&&n.at+n.duration<=128.00001&&recordPresets.includes(n.preset)&&[3,4,5].includes(n.octave));
+}
+function clipWindow(clip,songSeconds,bpm){
+ const at=clip.bar*240/bpm,offset=clamp(clip.trimStart,0,clip.buffer.duration),end=clamp(clip.trimEnd,offset,clip.buffer.duration);
+ return {at,offset,duration:Math.max(0,Math.min(end-offset,songSeconds-at))};
+}
+function trackBus(g,track){
+ const level=g.context.createGain(),pan=g.context.createStereoPanner();level.gain.value=track.level/100;pan.pan.value=track.pan/100;
+ level.connect(pan);pan.connect(g.bus);return {...g,bus:level,voices:null};
+}
+function scheduleRecordings(g,start,s,a,recorded,live=false){
+ const beat=60/s.bpm,totalBeats=songBars(a)*4,totalSeconds=totalBeats*beat;
+ for(const take of recorded.takes){
+  if(take.mute||take.level===0)continue;
+  const channel=trackBus(g,take);
+  for(const n of take.notes){
+   if(n.at>=totalBeats)continue;
+   noteVoice(channel,n.n,start+n.at*beat,{...s,preset:n.preset,octave:n.octave},Math.min(n.duration,totalBeats-n.at)*beat,live);
+  }
+ }
+ for(const clip of recorded.clips){
+  if(clip.mute||clip.level===0)continue;
+  const w=clipWindow(clip,totalSeconds,s.bpm);if(w.duration<=.001)continue;
+  const channel=trackBus(g,clip),source=g.context.createBufferSource(),fade=g.context.createGain(),t=start+w.at;
+  source.buffer=clip.buffer;source.connect(fade);fade.connect(channel.bus);const edge=Math.min(.012,w.duration/3);
+  fade.gain.setValueAtTime(0,t);fade.gain.linearRampToValueAtTime(1,t+edge);fade.gain.setValueAtTime(1,t+w.duration-edge);fade.gain.linearRampToValueAtTime(0,t+w.duration);
+  trackSource(source,live);source.start(t,w.offset,w.duration);
+ }
+}
+function recordingSnapshot(){return {takes:JSON.parse(JSON.stringify(takes)),clips:clips.map(c=>({...c}))};}
+function renderRecording(){
+ const add=(parent,tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;parent.append(el);return el;};
+ function draw(root,track,index,list,isClip){
+  const el=add(root,'div');el.className='rec-track';add(el,'strong',track.name);
+  add(el,'small',isClip?track.buffer.duration.toFixed(2)+' s · original playback speed':track.notes.length+' recorded notes');
+  const controls=add(el,'div');controls.className='rec-controls';
+  function number(label,value,min,max,step,onChange){const l=add(controls,'label',label),n=add(l,'input');n.type='number';n.min=min;n.max=max;n.step=step;n.value=value;n.onchange=()=>{stop();const v=Number(n.value);onChange(Number.isFinite(v)?clamp(v,min,max):value);renderRecording();};}
+  function slider(label,key,min,max){const l=add(controls,'label',label+' '+track[key]),n=add(l,'input');n.type='range';n.min=min;n.max=max;n.value=track[key];n.setAttribute('aria-label',track.name+' '+label);n.oninput=()=>{stop();track[key]=Number(n.value);l.firstChild.textContent=label+' '+track[key];};}
+  slider('Level', 'level',0,100);slider('Pan','pan',-100,100);
+  if(isClip){
+   number('Start bar (1-based)',track.bar+1,1,32,1,v=>track.bar=Math.round(v)-1);
+   number('Trim start (s)',track.trimStart,0,Math.max(0,track.trimEnd-.05),.01,v=>track.trimStart=v);
+   number('Trim end (s)',track.trimEnd,Math.min(track.buffer.duration,track.trimStart+.05),track.buffer.duration,.01,v=>track.trimEnd=v);
+  }
+  const mute=add(controls,'button',track.mute?'Muted':'Mute');mute.type='button';mute.setAttribute('aria-pressed',String(track.mute));mute.onclick=()=>{stop();track.mute=!track.mute;renderRecording();};
+  const remove=add(controls,'button','Remove');remove.type='button';remove.onclick=()=>{if(!confirm('Remove '+track.name+' from this project?'))return;stop();list.splice(index,1);renderRecording();};
+  const timeline=add(el,'div');timeline.className='rec-timeline';const span=add(timeline,'span');
+  const seconds=songBars()*240/settings().bpm;
+  if(isClip){const w=clipWindow(track,seconds,settings().bpm);span.style.left=clamp(w.at/seconds*100,0,100)+'%';span.style.width=clamp(w.duration/seconds*100,0,100)+'%';}
+  else{const last=track.notes.reduce((max,n)=>Math.max(max,n.at+n.duration),0);span.style.width=clamp(last/(songBars()*4)*100,0,100)+'%';}
+ }
+ for(const [id,list,isClip] of [['recTakes',takes,false],['recClips',clips,true]]){
+  const root=$(id);root.replaceChildren();if(!list.length)add(root,'p',isClip?'No imported clips.':'No keyboard takes.').className='rec-empty';
+  list.forEach((track,index)=>draw(root,track,index,list,isClip));
+ }
+ $('recImport').disabled=importBusy||clips.length>=maxClips;
+}
+async function importRecording(file){
+ if(!file||importBusy||projectBusy||clips.length>=maxClips)return;
+ if(file.size>maxClipBytes){setRecStatus('Audio file exceeds 8 MB.');return;}
+ importBusy=true;renderRecording();
+ try{
+  stop();init();const bytes=await file.arrayBuffer(),buffer=await ctx.decodeAudioData(bytes.slice(0));
+  if(!Number.isFinite(buffer.duration)||buffer.duration<.05||buffer.duration>maxClipSeconds||buffer.numberOfChannels>2)throw Error('Use a mono or stereo clip between 0.05 and 30 seconds.');
+  clips.push({name:file.name.slice(0,100),level:75,pan:0,mute:false,bar:0,trimStart:0,trimEnd:buffer.duration,bytes,buffer});
+  arrangement.mode='song';updateArrangementInfo();setRecStatus('Imported '+file.name+' locally.');
+ }catch(e){setRecStatus('Import failed: '+e.message);}
+ finally{importBusy=false;$('recImport').value='';renderRecording();}
+}
+function encodeBytes(bytes){const data=new Uint8Array(bytes);let binary='';for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));return btoa(binary);}
+function decodeBytes(value){if(typeof value!=='string'||value.length>Math.ceil(maxClipBytes/3)*4+4)throw Error('Invalid audio data');const binary=atob(value),data=new Uint8Array(binary.length);if(data.length>maxClipBytes)throw Error('Audio clip too large');for(let i=0;i<binary.length;i++)data[i]=binary.charCodeAt(i);return data.buffer;}
+function validClipMeta(t){return !!t&&typeof t.name==='string'&&t.name.length<=100&&Number.isFinite(t.level)&&t.level>=0&&t.level<=100&&Number.isFinite(t.pan)&&t.pan>=-100&&t.pan<=100&&typeof t.mute==='boolean'&&Number.isInteger(t.bar)&&t.bar>=0&&t.bar<32&&Number.isFinite(t.trimStart)&&Number.isFinite(t.trimEnd)&&t.trimStart>=0&&t.trimEnd>t.trimStart&&t.trimEnd<=maxClipSeconds+.001;}
+async function loadRecordings(d){
+ const saved=d.recordings;if(saved===undefined)return {takes:[],clips:[]};
+ if(!saved||!Array.isArray(saved.takes)||saved.takes.length>maxTakes||!saved.takes.every(validTake)||!Array.isArray(saved.clips)||saved.clips.length>maxClips||!saved.clips.every(validClipMeta))throw Error('Invalid recording tracks');
+ const loaded=[];
+ for(const item of saved.clips){
+  init();const bytes=decodeBytes(item.data),buffer=await ctx.decodeAudioData(bytes.slice(0));
+  if(buffer.duration>maxClipSeconds||buffer.duration<.05||buffer.numberOfChannels>2||item.trimEnd>buffer.duration+.001)throw Error('Invalid decoded audio clip');
+  const {data,...meta}=item;loaded.push({...meta,bytes,buffer});
+ }
+ return {takes:JSON.parse(JSON.stringify(saved.takes)),clips:loaded};
+}
+function mountRecording(){
+ $('openRecording').onclick=()=>{stop();renderRecording();$('recording').showModal();};
+ $('recClose').onclick=()=>$('recording').close();$('recStart').onclick=beginCapture;$('recordArm').onclick=beginCapture;
+ $('recImport').onchange=()=>importRecording($('recImport').files?.[0]);renderRecording();recButton();
+}
 function updateCollectionLabel(){
   $('collectionTrack').value=activeCollection?.id||'';
   $('coverExport').disabled=!activeCollection;
@@ -349,6 +489,7 @@ async function exportWav(){
     const s=settings(),p=pattern.map(row=>row.slice()),m=melody.slice(),bars=song?songBars(a):clamp(Number($('bars').value)||8,4,16),step=60/s.bpm/4,rate=44100;
     const offline=new Offline(2,Math.ceil((bars*16*step+2)*rate),rate),g=makeGraph(offline,s);
     for(let j=0;j<bars*16;j++){if(song)scheduleSongStep(g,p,m,j,j*step+.015,s,a);else scheduleStep(g,p,m,j%16,j*step+.015,s);}
+    if(song)scheduleRecordings(g,.015,s,a,recordingSnapshot());
     $('status').textContent='Rendering original audio…';
     const audio=await offline.startRendering();downloadBlob(wavBlob(audio,s.mix.normalize),collectionId+'-'+s.bpm+'bpm-'+bars+'bars.wav');
     const peak=Math.max(...Array.from({length:audio.numberOfChannels},(_,i)=>samplePeak(audio.getChannelData(i))));
@@ -362,9 +503,9 @@ function stop(){
   runId++;clearInterval(timer);clearTimeout(finishTimer);finishTimer=null;timer=null;position=0;songStep=0;playingSong=null;
   for(const n of [...held.keys()])endNote(n);
   if(ctx)for(const source of scheduled){try{source.stop(ctx.currentTime+.015);}catch{}}
-  scheduled.clear();$('play').classList.remove('active');$('stop').classList.add('active');
+  const captured=finishCapture();scheduled.clear();$('play').classList.remove('active');$('stop').classList.add('active');
   document.querySelectorAll('.step.current,.melody-cell.current').forEach(b=>b.classList.remove('current'));
-  $('status').textContent='Stopped';
+  if(!captured)$('status').textContent='Stopped';
 }
 function tick(){
   if(!ctx||ctx.state!=='running')return;
@@ -384,27 +525,39 @@ function tick(){
 async function play(){
   if(timer||finishTimer)return;const id=++runId;
   try{init();await ctx.resume();if(id!==runId)return;nextTime=ctx.currentTime+.025;position=0;songStep=0;playingSong=arrangement.mode==='song'?{arrangement:copyArrangement(arrangement),settings:settings(),pattern:pattern.map(row=>row.slice()),melody:melody.slice()}:null;
+    if(capture){capture.origin=nextTime;capture.bpm=playingSong?.settings.bpm||settings().bpm;capture.beats=songBars()*4;}
+    if(playingSong)scheduleRecordings(graph,nextTime,playingSong.settings,playingSong.arrangement,recordingSnapshot(),true);
     $('stop').classList.remove('active');$('play').classList.add('active');timer=setInterval(tick,25);tick();$('status').textContent='Playing · '+settings().bpm+' BPM';
   }catch(e){$('status').textContent='Audio unavailable: '+e.message;}
 }
-function view(which){const drums=which==='drums';$('drumPanel').hidden=!drums;$('synthPanel').hidden=drums;$('showDrums').setAttribute('aria-pressed',String(drums));$('showSynth').setAttribute('aria-pressed',String(!drums));$('mode').value=which;for(const n of [...held.keys()])endNote(n);$('status').textContent=drums?'Drum machine ready':'Synthesizer ready'}$('showDrums').onclick=()=>view('drums');$('showSynth').onclick=()=>view('synth');$('mode').onchange=()=>view($('mode').value);view('drums');$('play').onclick=play;$('stop').onclick=stop;$('bpm').onchange=()=>{if(timer||finishTimer){stop();play();}updateArrangementInfo();};$('clear').onclick=()=>{pattern.forEach(r=>r.fill(false));render()};$('remix').onclick=()=>{pattern.forEach((r,i)=>r.forEach((_,j)=>r[j]=Math.random()<(i===2?.42:.18)));render()};['reverb','flanger','pan','delay','vinyl'].forEach(id=>$(id).oninput=effects);renderMelody();mountCollection();mountArrangement();mountMixer();$('clearMelody').onclick=()=>{melody.fill(-1);renderMelody();};$('export').onclick=exportWav;document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>$(b.dataset.min).classList.toggle('min'));document.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>$(b.dataset.max).classList.toggle('max'));$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();$('save').onclick=()=>{downloadBlob(new Blob([JSON.stringify({version:5,pattern,melody,arrangement:copyArrangement(arrangement),collectionId:activeCollection?.id||null,...settings()},null,2)],{type:'application/json'}),(activeCollection?.id||'nlc-project')+'.json');};
+function view(which){const drums=which==='drums';$('drumPanel').hidden=!drums;$('synthPanel').hidden=drums;$('showDrums').setAttribute('aria-pressed',String(drums));$('showSynth').setAttribute('aria-pressed',String(!drums));$('mode').value=which;for(const n of [...held.keys()])endNote(n);$('status').textContent=drums?'Drum machine ready':'Synthesizer ready'}$('showDrums').onclick=()=>view('drums');$('showSynth').onclick=()=>view('synth');$('mode').onchange=()=>view($('mode').value);view('drums');$('play').onclick=play;$('stop').onclick=stop;$('bpm').onchange=()=>{if(timer||finishTimer){stop();play();}updateArrangementInfo();};$('clear').onclick=()=>{pattern.forEach(r=>r.fill(false));render()};$('remix').onclick=()=>{pattern.forEach((r,i)=>r.forEach((_,j)=>r[j]=Math.random()<(i===2?.42:.18)));render()};['reverb','flanger','pan','delay','vinyl'].forEach(id=>$(id).oninput=effects);renderMelody();mountCollection();mountArrangement();mountMixer();mountRecording();$('clearMelody').onclick=()=>{melody.fill(-1);renderMelody();};$('export').onclick=exportWav;document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>$(b.dataset.min).classList.toggle('min'));document.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>$(b.dataset.max).classList.toggle('max'));$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();$('save').onclick=()=>{
+ if(importBusy||projectBusy||capture){setRecStatus('Finish recording or importing before saving.');return;}
+ try{
+  const recordings={takes,clips:clips.map(({bytes,buffer,...meta})=>({...meta,data:encodeBytes(bytes)}))};
+  downloadBlob(new Blob([JSON.stringify({version:6,pattern,melody,recordings,arrangement:copyArrangement(arrangement),collectionId:activeCollection?.id||null,...settings()})],{type:'application/json'}),(activeCollection?.id||'nlc-project')+'.json');
+  $('status').textContent='Project saved with recording tracks.';
+ }catch(e){setRecStatus('Save failed: '+e.message);}
+};
 $('load').onclick=()=>{
+  if(importBusy||projectBusy||capture)return;
   const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
   input.onchange=async()=>{try{
-    const file=input.files?.[0];if(!file)return;if(file.size>1000000)throw Error('Project too large');
+    const file=input.files?.[0];if(!file)return;if(file.size>maxProjectBytes)throw Error('Project too large');
+    projectBusy=true;
     const d=JSON.parse(await file.text());
     if(!Array.isArray(d.pattern)||d.pattern.length!==4||!d.pattern.every(r=>Array.isArray(r)&&r.length===16))throw Error('Invalid pattern');
     if(d.melody!==undefined&&(!Array.isArray(d.melody)||d.melody.length!==16||!d.melody.every(n=>Number.isInteger(n)&&n>=-1&&n<12)))throw Error('Invalid melody');
     if(d.arrangement!==undefined&&!validArrangement(d.arrangement))throw Error('Invalid arrangement');
     if(d.mix!==undefined&&!validMixer(d.mix))throw Error('Invalid mixer settings');
-    stop();mixer=d.mix?copyMix(d.mix):defaultMixer();arrangement=d.arrangement?copyArrangement(d.arrangement):defaultArrangement();d.pattern.forEach((r,i)=>r.forEach((v,j)=>pattern[i][j]=!!v));melody.fill(-1);if(d.melody)d.melody.forEach((n,j)=>melody[j]=n);
+    const loadedRecordings=await loadRecordings(d);
+    stop();takes=loadedRecordings.takes;clips=loadedRecordings.clips;mixer=d.mix?copyMix(d.mix):defaultMixer();arrangement=d.arrangement?copyArrangement(d.arrangement):defaultArrangement();d.pattern.forEach((r,i)=>r.forEach((v,j)=>pattern[i][j]=!!v));melody.fill(-1);if(d.melody)d.melody.forEach((n,j)=>melody[j]=n);
     $('bpm').value=clamp(Number(d.bpm)||82,45,180);
     for(const [id,fallback] of [['kit','dust'],['preset','organ'],['octave','4']]){$(id).value=Array.from($(id).options).some(o=>o.value===String(d[id]))?String(d[id]):fallback;}
     for(const [id,fallback] of [['reverb',32],['flanger',35],['delay',22],['vinyl',15],['pan',0]]){$(id).value=Number.isFinite(d[id])?clamp(d[id]*100,id==='pan'?-100:0,100):fallback;}
-    activeCollection=collectionTrack(d.collectionId);updateCollectionLabel();effects();render();renderMelody();renderArrangement();renderMixer();$('status').textContent='Project loaded';
-  }catch(e){$('status').textContent='Could not load project: '+e.message;}};input.click();
+    activeCollection=collectionTrack(d.collectionId);updateCollectionLabel();effects();render();renderMelody();renderArrangement();renderMixer();renderRecording();$('status').textContent='Project loaded';
+  }catch(e){$('status').textContent='Could not load project: '+e.message;}finally{projectBusy=false;}};input.click();
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 window.addEventListener('pagehide',stop);
-const pressed=new Map();document.addEventListener('keydown',e=>{if(e.repeat||$('arranger').open||$('mixer').open||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase(),mode=$('mode').value;if(e.code==='Space'){e.preventDefault();(timer||finishTimer)?stop():play();return}if((mode==='drums'||mode==='split')&&drumKeys.includes(k)){e.preventDefault();drum(drumKeys.indexOf(k));return}if(mode!=='drums'&&synthKeys.includes(k)){e.preventDefault();const n=synthKeys.indexOf(k);pressed.set(e.code,n);startNote(n)}});document.addEventListener('keyup',e=>{if(pressed.has(e.code)){endNote(pressed.get(e.code));pressed.delete(e.code)}});window.addEventListener('blur',()=>{for(const n of held.keys())endNote(n);pressed.clear()});
+const pressed=new Map();document.addEventListener('keydown',e=>{if(e.repeat||$('arranger').open||$('mixer').open||$('recording').open||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase(),mode=$('mode').value;if(e.code==='Space'){e.preventDefault();(timer||finishTimer)?stop():play();return}if((mode==='drums'||mode==='split')&&drumKeys.includes(k)){e.preventDefault();drum(drumKeys.indexOf(k));return}if(mode!=='drums'&&synthKeys.includes(k)){e.preventDefault();const n=synthKeys.indexOf(k);pressed.set(e.code,n);startNote(n)}});document.addEventListener('keyup',e=>{if(pressed.has(e.code)){endNote(pressed.get(e.code));pressed.delete(e.code)}});window.addEventListener('blur',()=>{for(const n of held.keys())endNote(n);pressed.clear()});
 </script></body></html>
