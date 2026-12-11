@@ -104,7 +104,7 @@ function renderPublic(){
 function openDatabase(){return new Promise((resolve,reject)=>{const request=indexedDB.open('nlc-records-private-v1',2);request.onupgradeneeded=()=>{for(const name of ['drafts','plans'])if(!request.result.objectStoreNames.contains(name))request.result.createObjectStore(name,{keyPath:'id'});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('Close other Records tabs and reload.'));});}
 function write(method,value){return new Promise((resolve,reject)=>{const tx=database.transaction('drafts','readwrite');tx.objectStore('drafts')[method](value);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Storage failed'));tx.onabort=()=>reject(tx.error||new Error('Storage aborted'));});}
 function allDrafts(){return new Promise((resolve,reject)=>{const r=database.transaction('drafts','readonly').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
-async function renderDrafts(){const records=await allDrafts();refreshPlanTracks(records);for(const a of $('drafts').querySelectorAll('audio'))a.pause();revokeDraftUrls();$('drafts').replaceChildren();if(!records.length){node('p','No private drafts yet.',$('drafts')).className='empty';return;}records.sort((a,b)=>b.updated-a.updated).forEach(r=>card($('drafts'),r,true));if(database)await renderPlans();}
+async function renderDrafts(){const records=await allDrafts();refreshPlanTracks(records);for(const a of $('drafts').querySelectorAll('audio'))a.pause();revokeDraftUrls();$('drafts').replaceChildren();if(!records.length){node('p','No private drafts yet.',$('drafts')).className='empty';if(database)await renderPlans();return;}records.sort((a,b)=>b.updated-a.updated).forEach(r=>card($('drafts'),r,true));if(database)await renderPlans();}
 const fields=['title','artist','type','track','credits','bio','genre','description'];
 function resetForm(){editing=null;$('releaseForm').reset();$('save').textContent='Save private draft';$('cancel').hidden=true;}
 function editDraft(r){editing=r;for(const key of fields)$(key).value=r[key]||'';$('rights').checked=!!r.rightsDeclared;$('audio').value='';$('art').value='';$('save').textContent='Update draft';$('cancel').hidden=false;status('Editing '+r.title+' — existing files retained unless replaced.');$('releaseForm').scrollIntoView({block:'start'});}
@@ -177,7 +177,7 @@ $('planForm').onsubmit=async e=>{e.preventDefault();if(!database||planBusy)retur
  }catch(e){planMessage(e.message);}finally{planBusy=false;$('planSave').disabled=false;}};
 $('save').disabled=true;
 renderPublic();renderCollection();
-try{database=await openDatabase();await renderDrafts();await renderPlans();$('planSave').disabled=false;$('save').disabled=false;}
+try{database=await openDatabase();await renderDrafts();$('planSave').disabled=false;$('save').disabled=false;}
 catch(e){status('Private storage unavailable: '+e.message+' Keep your source files.');}
 addEventListener('pagehide',()=>{for(const a of document.querySelectorAll('audio'))a.pause();revokeDraftUrls();});
 addEventListener('pageshow',event=>{if(event.persisted&&database)renderDrafts().catch(e=>status(e.message));});
