@@ -55,15 +55,172 @@ html,body,.app,.work,.panel,.content{background-image:none!important}
 .controls button,.controls select,.bar button:not(.transport){min-height:50px}
 @media(max-width:850px){.app{height:100dvh;min-height:0}.brand{width:100%}.work{display:flex;min-height:0}.panel{min-height:0}.content{min-height:0}.transport{width:58px!important;height:58px!important;min-width:58px!important}.viewtab{min-height:50px!important;padding:8px 15px!important}.drum .content .pads{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);min-height:180px}.drum .steps{min-width:760px}.drum .step{height:44px}.synth .keys{min-height:180px}}
 @media(max-height:650px){.bar{padding:4px 8px}.transport{width:48px!important;height:48px!important;min-width:48px!important}.viewtab{min-height:44px!important}.head{padding:7px 12px}.content{padding:8px}.drum .step{height:34px}.drum .content .pads{min-height:95px}.drum .pads button{min-height:55px}}
-</style></head><body><div class="app"><header class="bar"><span class="brand">◉ NLC STUDIO 007</span><button id="play" class="transport play" aria-label="Play">▶</button><button id="stop" class="transport stop" aria-label="Stop">■</button><button id="showDrums" class="viewtab" aria-pressed="true">🥁 Drums</button><button id="showSynth" class="viewtab" aria-pressed="false">🎹 Synth</button><label class="small">BPM <input id="bpm" type="number" min="45" max="180" value="82" style="width:67px;background:#111;color:#fff;border:1px solid #397b61;border-radius:10px;padding:8px"></label><label class="small">Keyboard <select id="mode"><option value="synth">Synth</option><option value="drums">Drums</option></select></label><button id="save">Save project</button><button id="load">Load project</button><button id="full">⛶ Full screen</button></header><main class="work"><section class="panel drum" id="drumPanel"><div class="head">● Drum Machine <span class="tools"><button data-min="drumPanel" aria-label="Minimize drums">−</button><button data-max="drumPanel" aria-label="Maximize drums">□</button></span></div><div class="content"><div class="controls"><label>Kit <select id="kit"><option value="dust">Dusty Tape</option><option value="space">Space Rock</option><option value="arcade">Arcade Dust</option></select></label><button id="remix">✦ Remix</button><button id="clear">Clear</button></div><div class="scroll"><div class="steps" id="steps"></div></div><div class="pads" id="pads"></div><p class="hint">Drum keys: A S D F. Tap steps to build your groove.</p></div></section><section class="panel synth" id="synthPanel" hidden><div class="head">● Psychedelic Synth <span class="tools"><button data-min="synthPanel" aria-label="Minimize synth">−</button><button data-max="synthPanel" aria-label="Maximize synth">□</button></span></div><div class="content"><div class="controls"><label>Preset <select id="preset"><option value="organ">1969 Cosmic Organ</option><option value="pad">Moonlight Pad</option><option value="acid">Acid Bass</option><option value="arcade">Arcade Dream</option></select></label><label>Octave <select id="octave"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label></div><div class="controls"><label>Reverb <input id="reverb" type="range" min="0" max="100" value="32"></label><label>Flanger <input id="flanger" type="range" min="0" max="100" value="35"></label><label>Pan <input id="pan" type="range" min="-100" max="100" value="0"></label></div><p class="sub">Hold notes to sustain them. Each preset plays across the keyboard.</p><div class="keys" id="keys"></div><p class="hint">Synth keys: Z S X D C V G B H N J M (chromatic). Switch to Drums to use A S D F for drum pads.</p></div></section></main><footer class="status" id="status" role="status">Ready · Tap Play or press an instrument key to enable audio.</footer></div><script>
-'use strict';const $=id=>document.getElementById(id),names=['Tape Kick','Dust Snare','Vinyl Hat','Space Clap'],drumKeys=['a','s','d','f'],synthKeys=['z','s','x','d','c','v','g','b','h','n','j','m'];let ctx,master,wet,flangeDelay,flangeLfo,flangeDepth,panNode,timer=null,position=0;const held=new Map();const pattern=Array.from({length:4},()=>Array(16).fill(false));pattern[0][0]=pattern[0][8]=true;pattern[1][4]=pattern[1][12]=true;for(let i=0;i<16;i+=2)pattern[2][i]=true;
-function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.32;panNode=ctx.createStereoPanner();master.connect(panNode);panNode.connect(ctx.destination);wet=ctx.createGain();const delay=ctx.createDelay(1);delay.delayTime.value=.24;const feedback=ctx.createGain();feedback.gain.value=.22;master.connect(delay);delay.connect(wet);wet.connect(panNode);delay.connect(feedback);feedback.connect(delay);flangeDelay=ctx.createDelay(.03);flangeDelay.delayTime.value=.004;flangeDepth=ctx.createGain();flangeLfo=ctx.createOscillator();flangeLfo.frequency.value=.3;flangeLfo.connect(flangeDepth);flangeDepth.connect(flangeDelay.delayTime);flangeLfo.start();master.connect(flangeDelay);flangeDelay.connect(panNode);effects()}function effects(){if(!ctx)return;wet.gain.value=Number($('reverb').value)/100*.35;flangeDepth.gain.value=Number($('flanger').value)/100*.003;panNode.pan.value=Number($('pan').value)/100}
-function drum(i){init();ctx.resume();const t=ctx.currentTime,kit=$('kit').value;const o=ctx.createOscillator(),g=ctx.createGain();o.type=['sine','triangle','square','triangle'][i];let base=[115,195,850,310][i];if(kit==='space')base*=.8;if(kit==='arcade')base*=1.25;o.frequency.setValueAtTime(base,t);if(i===0)o.frequency.exponentialRampToValueAtTime(48,t+.17);g.gain.setValueAtTime(i===2?.045:.22,t);g.gain.exponentialRampToValueAtTime(.001,t+(i===2?.06:.2));o.connect(g);g.connect(master);o.start(t);o.stop(t+.23);const pad=$('pad'+i);pad.classList.add('lit');setTimeout(()=>pad.classList.remove('lit'),120)}
-function freq(n){return 440*Math.pow(2,(n-9+12*(Number($('octave').value)-4))/12)}function startNote(n){if(held.has(n))return;init();ctx.resume();const t=ctx.currentTime,p=$('preset').value;const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type={organ:'sine',pad:'triangle',acid:'sawtooth',arcade:'square'}[p];o.frequency.value=freq(n);f.type='lowpass';f.frequency.value={organ:1700,pad:1100,acid:700,arcade:2400}[p];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+(p==='pad'?.28:.025));o.connect(f);f.connect(g);g.connect(master);o.start(t);held.set(n,{o,g});const key=document.querySelector(`[data-note="${n}"]`);if(key)key.classList.add('pressed')}
-function endNote(n){const v=held.get(n);if(!v)return;const t=ctx.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(Math.max(.0001,v.g.gain.value),t);v.g.gain.exponentialRampToValueAtTime(.0001,t+.24);v.o.stop(t+.26);held.delete(n);const key=document.querySelector(`[data-note="${n}"]`);if(key)key.classList.remove('pressed')}
+
+/* Acid Lofi sound workstation */
+.melody-scroll{overflow-x:auto;flex-shrink:0}.melody-grid{display:grid;grid-template-columns:repeat(16,minmax(54px,1fr));gap:5px;min-width:880px}.melody-cell{display:grid;gap:3px;text-align:center;font-size:12px;color:#dda7fa}.melody-cell select{padding:6px 3px;border-radius:8px;border-color:#7650ad;font-size:13px;width:100%;min-height:38px}.melody-cell.current{outline:2px solid var(--green);border-radius:6px}.export-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.export-controls button{border-color:#a855f7}.brand{color:#ff9a32}.synth .head{color:#ff8ce3}
+</style></head><body><div class="app"><header class="bar"><span class="brand">◉ NLC STUDIO 007</span><button id="play" class="transport play" aria-label="Play">▶</button><button id="stop" class="transport stop" aria-label="Stop">■</button><button id="showDrums" class="viewtab" aria-pressed="true">🥁 Drums</button><button id="showSynth" class="viewtab" aria-pressed="false">🎹 Synth</button><label class="small">BPM <input id="bpm" type="number" min="45" max="180" value="82" style="width:67px;background:#111;color:#fff;border:1px solid #397b61;border-radius:10px;padding:8px"></label><label class="small">Keyboard <select id="mode"><option value="synth">Synth</option><option value="drums">Drums</option></select></label><button id="save">Save project</button><label class="small">Bars <select id="bars"><option>4</option><option selected>8</option><option>16</option></select></label><button id="export">Export WAV</button><button id="load">Load project</button><button id="full">⛶ Full screen</button></header><main class="work"><section class="panel drum" id="drumPanel"><div class="head">● Drum Machine <span class="tools"><button data-min="drumPanel" aria-label="Minimize drums">−</button><button data-max="drumPanel" aria-label="Maximize drums">□</button></span></div><div class="content"><div class="controls"><label>Kit <select id="kit"><option value="dust">Dusty Tape</option><option value="space">Space Rock</option><option value="arcade">Arcade Dust</option><option value="lofi">Northwest Lofi</option></select></label><button id="remix">✦ Remix</button><button id="clear">Clear</button></div><div class="scroll"><div class="steps" id="steps"></div></div><div class="pads" id="pads"></div><p class="hint">Drum keys: A S D F. Tap steps to build your groove.</p></div></section><section class="panel synth" id="synthPanel" hidden><div class="head">● Psychedelic Synth <span class="tools"><button data-min="synthPanel" aria-label="Minimize synth">−</button><button data-max="synthPanel" aria-label="Maximize synth">□</button></span></div><div class="content"><div class="controls"><label>Preset <select id="preset"><option value="organ">1969 Cosmic Organ</option><option value="pad">Moonlight Pad</option><option value="acid">Acid Bass</option><option value="arcade">Arcade Dream</option><option value="piano">Dusty Electric Piano</option><option value="bass">Warm Tape Bass</option></select></label><label>Octave <select id="octave"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label></div><div class="controls"><label>Reverb <input id="reverb" type="range" min="0" max="100" value="32"></label><label>Flanger <input id="flanger" type="range" min="0" max="100" value="35"></label><label>Pan <input id="pan" type="range" min="-100" max="100" value="0"></label><label>Delay <input id="delay" type="range" min="0" max="100" value="22"></label><label>Vinyl <input id="vinyl" type="range" min="0" max="100" value="15"></label></div><p class="sub">Hold keys to play. Set notes in the melody sequencer to include them in saved projects and WAV exports.</p><div class="export-controls"><strong>Melody · 16 steps</strong><button id="clearMelody">Clear notes</button></div><div class="melody-scroll"><div class="melody-grid" id="melody"></div></div><div class="keys" id="keys"></div><p class="hint">Synth keys: Z S X D C V G B H N J M (chromatic). Switch to Drums to use A S D F for drum pads.</p></div></section></main><footer class="status" id="status" role="status">Ready · Tap Play or press an instrument key to enable audio.</footer></div><script>
+'use strict';
+const $=id=>document.getElementById(id),names=['Tape Kick','Dust Snare','Vinyl Hat','Space Clap'],drumKeys=['a','s','d','f'],synthKeys=['z','s','x','d','c','v','g','b','h','n','j','m'];
+const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+let ctx,graph,timer=null,position=0,nextTime=0,runId=0,exporting=false;
+const held=new Map(),scheduled=new Set(),pattern=Array.from({length:4},()=>Array(16).fill(false)),melody=Array(16).fill(-1);
+pattern[0][0]=pattern[0][8]=true;pattern[1][4]=pattern[1][12]=true;for(let i=0;i<16;i+=2)pattern[2][i]=true;
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+function settings(){return {bpm:clamp(Number($('bpm').value)||82,45,180),kit:$('kit').value,preset:$('preset').value,octave:Number($('octave').value),reverb:Number($('reverb').value)/100,flanger:Number($('flanger').value)/100,delay:Number($('delay').value)/100,vinyl:Number($('vinyl').value)/100,pan:Number($('pan').value)/100};}
+function noiseBuffer(context,seconds,seed=1729,decay=0){
+  const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*seconds),context.sampleRate),data=buffer.getChannelData(0);
+  let x=seed>>>0;
+  for(let i=0;i<data.length;i++){x=(Math.imul(x,1664525)+1013904223)>>>0;data[i]=(x/2147483648-1)*Math.exp(-decay*i/data.length);}
+  return buffer;
+}
+function makeGraph(context,s){
+  const bus=context.createGain(),tone=context.createBiquadFilter(),compressor=context.createDynamicsCompressor(),pan=context.createStereoPanner();
+  bus.gain.value=.7;tone.type='lowpass';tone.frequency.value=10500;tone.Q.value=.15;
+  compressor.threshold.value=-14;compressor.ratio.value=4;compressor.attack.value=.008;compressor.release.value=.18;
+  bus.connect(tone);tone.connect(compressor);compressor.connect(pan);pan.connect(context.destination);
+  const delay=context.createDelay(1),feedback=context.createGain(),delayWet=context.createGain();
+  delay.delayTime.value=.28;feedback.gain.value=.24;bus.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(delayWet);delayWet.connect(tone);
+  const convolution=context.createConvolver(),reverbWet=context.createGain();
+  convolution.buffer=noiseBuffer(context,1.65,913,6);bus.connect(convolution);convolution.connect(reverbWet);reverbWet.connect(tone);
+  const flange=context.createDelay(.035),flangeWet=context.createGain(),lfo=context.createOscillator(),depth=context.createGain();
+  flange.delayTime.value=.005;lfo.frequency.value=.25;lfo.connect(depth);depth.connect(flange.delayTime);bus.connect(flange);flange.connect(flangeWet);flangeWet.connect(tone);lfo.start(0);
+  const graph={context,bus,pan,delayWet,reverbWet,flangeWet,depth,noise:noiseBuffer(context,1.25,741)};
+  applyEffects(graph,s);return graph;
+}
+function applyEffects(g,s){g.pan.pan.value=s.pan;g.delayWet.gain.value=s.delay*.38;g.reverbWet.gain.value=s.reverb*.34;g.flangeWet.gain.value=s.flanger*.24;g.depth.gain.value=s.flanger*.003;}
+function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();graph=makeGraph(ctx,settings());}
+function effects(){if(graph)applyEffects(graph,settings());}
+function trackSource(source,live){if(!live)return;scheduled.add(source);source.addEventListener('ended',()=>scheduled.delete(source),{once:true});}
+function envelope(g,t,peak,attack,decay){
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+attack+decay);
+}
+function oscillator(g,t,duration,type,f,level,sweep=0,live=false){
+  const a=g.context,o=a.createOscillator(),v=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(sweep>0)o.frequency.exponentialRampToValueAtTime(sweep,t+Math.min(.13,duration*.65));
+  envelope(v,t,level,.003,duration);o.connect(v);v.connect(g.bus);trackSource(o,live);o.start(t);o.stop(t+duration+.025);
+}
+function noiseHit(g,t,duration,type,frequency,level,offset=0,live=false){
+  const a=g.context,n=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();
+  n.buffer=g.noise;f.type=type;f.frequency.value=frequency;f.Q.value=.65;envelope(v,t,level,.002,duration);
+  n.connect(f);f.connect(v);v.connect(g.bus);trackSource(n,live);n.start(t,Math.min(.7,offset));n.stop(t+duration+.018);
+}
+function voiceDrum(g,i,t,s,step=0,live=false){
+  const tune=s.kit==='space'?.83:s.kit==='arcade'?1.24:s.kit==='lofi'?.94:1;
+  const dark=s.kit==='lofi'? .73:s.kit==='space'? .88:1;
+  const offset=((step*13+i*7)%23)/40;
+  if(i===0){oscillator(g,t,.30,'sine',132*tune,.65,44*tune,live);noiseHit(g,t,.028,'lowpass',1200,.065,offset,live);}
+  if(i===1){oscillator(g,t,.13,'triangle',175*tune,.12,95*tune,live);noiseHit(g,t,.17,'bandpass',1750*tune,.35,offset,live);}
+  if(i===2)noiseHit(g,t,.073,'highpass',6400*dark,.16,offset,live);
+  if(i===3){for(let n=0;n<3;n++)noiseHit(g,t+n*.012,.048,'bandpass',1350*tune,.14,offset+n*.08,live);noiseHit(g,t+.035,.16,'highpass',950,.10,offset,live);}
+}
+function drum(i){try{init();ctx.resume().catch(()=>{});voiceDrum(graph,i,ctx.currentTime+.006,settings(),position,true);flashPad(i);}catch(e){$('status').textContent='Audio unavailable: '+e.message;}}
+function flashPad(i){const pad=$('pad'+i);if(!pad)return;pad.classList.add('lit');setTimeout(()=>pad.classList.remove('lit'),110);}
+function freq(n,octave){return 440*Math.pow(2,(n-9+12*(octave-4))/12);}
+function noteVoice(g,n,t,s,length=null,live=false){
+  const a=g.context,p=s.preset,freqHz=freq(n,s.octave),v=a.createGain(),f=a.createBiquadFilter(),voices=[];
+  const spec={organ:[['sine',1,.7],['sine',2,.23],['triangle',3,.07]],pad:[['triangle',1,.52],['sine',1.006,.27],['sine',.994,.21]],acid:[['sawtooth',1,1]],arcade:[['square',1,.7],['triangle',2,.3]],piano:[['sine',1,.70],['sine',2,.19],['sine',3.01,.11]],bass:[['sine',.5,.64],['triangle',1,.36]]}[p]||[['sine',1,1]];
+  f.type='lowpass';f.frequency.value={organ:2100,pad:1400,acid:800,arcade:2300,piano:3400,bass:540}[p]||1800;f.Q.value=p==='acid'?3:.35;
+  const attack=p==='pad'?.18:.012,peak=p==='bass'?.22:.15;
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(peak,t+attack);
+  if(p==='piano')v.gain.exponentialRampToValueAtTime(.035,t+Math.max(attack+.04,length?Math.min(.5,length):.5));
+  for(const [type,multiple,level] of spec){
+    const o=a.createOscillator(),mix=a.createGain();o.type=type;o.frequency.value=freqHz*multiple;mix.gain.value=level;o.connect(mix);mix.connect(f);o.start(t);voices.push(o);trackSource(o,live);
+  }
+  f.connect(v);v.connect(g.bus);
+  function release(at){
+    const releaseTime=p==='pad'?.36:.19;
+    // Fixed-length sequencing has a known envelope; manual release holds the current value.
+    if(length===null){if(typeof v.gain.cancelAndHoldAtTime==='function')v.gain.cancelAndHoldAtTime(at);else{const value=Math.max(.0001,v.gain.value);v.gain.cancelScheduledValues(at);v.gain.setValueAtTime(value,at);}}
+    else{v.gain.cancelScheduledValues(at);v.gain.setValueAtTime(p==='piano'?.06:peak,at);}
+    v.gain.exponentialRampToValueAtTime(.0001,at+releaseTime);
+    for(const o of voices){try{o.stop(at+releaseTime+.015);}catch{}}
+  }
+  if(length!==null)release(t+Math.max(attack+.02,length));
+  return {release};
+}
+function startNote(n){if(held.has(n))return;try{init();ctx.resume().catch(()=>{});held.set(n,noteVoice(graph,n,ctx.currentTime+.005,settings(),null,true));document.querySelector('[data-note="'+n+'"]')?.classList.add('pressed');}catch(e){$('status').textContent='Audio unavailable: '+e.message;}}
+function endNote(n){const v=held.get(n);if(!v)return;v.release(ctx.currentTime+.008);held.delete(n);document.querySelector('[data-note="'+n+'"]')?.classList.remove('pressed');}
+function scheduleStep(g,p,m,j,t,s,live=false){
+  p.forEach((row,i)=>{if(row[j])voiceDrum(g,i,t,s,j,live);});
+  if(m[j]>=0)noteVoice(g,m[j],t,s,60/s.bpm/4*.86,live);
+  if(s.vinyl>0){const noiseLevel=.018*s.vinyl;noiseHit(g,t,60/s.bpm/4*.84,'bandpass',1800,noiseLevel,(j%8)*.065,live);if(j%4===1)noiseHit(g,t+.022,.018,'highpass',2700,noiseLevel*1.8,.3,live);}
+}
+function renderMelody(){
+  const root=$('melody');root.replaceChildren();
+  melody.forEach((value,j)=>{
+    const cell=document.createElement('label');cell.className='melody-cell';cell.dataset.melodyStep=j;cell.append(String(j+1));
+    const select=document.createElement('select');select.setAttribute('aria-label','Melody step '+(j+1));
+    for(let n=-1;n<12;n++){const option=document.createElement('option');option.value=String(n);option.textContent=n<0?'—':noteNames[n];select.append(option);}
+    select.value=String(value);select.onchange=()=>{melody[j]=Number(select.value);};cell.append(select);root.append(cell);
+  });
+}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function wavBlob(buffer){
+  const channels=Math.min(2,buffer.numberOfChannels),frames=buffer.length,bytes=frames*channels*2;
+  const array=new ArrayBuffer(44+bytes),v=new DataView(array);
+  function ascii(offset,s){for(let i=0;i<s.length;i++)v.setUint8(offset+i,s.charCodeAt(i));}
+  ascii(0,'RIFF');v.setUint32(4,36+bytes,true);ascii(8,'WAVE');ascii(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,buffer.sampleRate,true);v.setUint32(28,buffer.sampleRate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);ascii(36,'data');v.setUint32(40,bytes,true);
+  const data=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));
+  let offset=44;for(let i=0;i<frames;i++)for(let j=0;j<channels;j++){const x=clamp(data[j][i],-1,1);v.setInt16(offset,x<0?x*32768:x*32767,true);offset+=2;}
+  return new Blob([array],{type:'audio/wav'});
+}
+async function exportWav(){
+  if(exporting)return;
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!Offline){$('status').textContent='WAV export is unavailable in this browser.';return;}
+  exporting=true;$('export').disabled=true;
+  try{
+    const s=settings(),p=pattern.map(row=>row.slice()),m=melody.slice(),bars=clamp(Number($('bars').value)||8,4,16),step=60/s.bpm/4,rate=44100;
+    const offline=new Offline(2,Math.ceil((bars*16*step+2)*rate),rate),g=makeGraph(offline,s);
+    for(let j=0;j<bars*16;j++)scheduleStep(g,p,m,j%16,j*step+.015,s);
+    $('status').textContent='Rendering original audio…';
+    const audio=await offline.startRendering();downloadBlob(wavBlob(audio),'nlc-acid-lofi-'+s.bpm+'bpm-'+bars+'bars.wav');
+    $('status').textContent='WAV created · '+bars+' bars + effects tail';
+  }catch(e){$('status').textContent='WAV export failed: '+e.message;}
+  finally{exporting=false;$('export').disabled=false;}
+}
 function render(){const root=$('steps');root.replaceChildren();pattern.forEach((row,i)=>{const label=document.createElement('span');label.className='name';label.textContent=names[i];root.append(label);row.forEach((on,j)=>{const b=document.createElement('button');b.className='step'+(on?' on':'');b.setAttribute('aria-label',`${names[i]} step ${j+1}`);b.setAttribute('aria-pressed',String(on));b.onclick=()=>{pattern[i][j]=!pattern[i][j];render()};b.dataset.step=j;root.append(b)})})}
-names.forEach((name,i)=>{const b=document.createElement('button');b.id='pad'+i;b.textContent=name+' · '+drumKeys[i].toUpperCase();b.onclick=()=>drum(i);$('pads').append(b)});synthKeys.forEach((letter,i)=>{const b=document.createElement('button');b.className='key'+([1,3,6,8,10].includes(i)?' black':'');b.dataset.note=i;b.innerHTML=`<span class="note">${letter.toUpperCase()}</span>`;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);startNote(i)};b.onpointerup=()=>endNote(i);b.onpointercancel=()=>endNote(i);$('keys').append(b)});render();
-function stop(){document.getElementById("play").classList.remove("active");document.getElementById("stop").classList.add("active");clearInterval(timer);timer=null;position=0;document.querySelectorAll('.step.current').forEach(b=>b.classList.remove('current'));$('status').textContent='Stopped'}function tick(){document.querySelectorAll('.step.current').forEach(b=>b.classList.remove('current'));document.querySelectorAll(`[data-step="${position}"]`).forEach(b=>b.classList.add('current'));pattern.forEach((row,i)=>{if(row[position])drum(i)});position=(position+1)%16}function play(){if(timer)return;document.getElementById("stop").classList.remove("active");document.getElementById("play").classList.add("active");init();ctx.resume();tick();const bpm=Math.min(180,Math.max(45,Number($('bpm').value)||82));timer=setInterval(tick,60000/bpm/4);$('status').textContent=`Playing · ${bpm} BPM`}
-function view(which){const drums=which==='drums';$('drumPanel').hidden=!drums;$('synthPanel').hidden=drums;$('showDrums').setAttribute('aria-pressed',String(drums));$('showSynth').setAttribute('aria-pressed',String(!drums));$('mode').value=which;for(const n of [...held.keys()])endNote(n);$('status').textContent=drums?'Drum machine ready':'Synthesizer ready'}$('showDrums').onclick=()=>view('drums');$('showSynth').onclick=()=>view('synth');$('mode').onchange=()=>view($('mode').value);view('drums');$('play').onclick=play;$('stop').onclick=stop;$('bpm').onchange=()=>{if(timer){stop();play()}};$('clear').onclick=()=>{pattern.forEach(r=>r.fill(false));render()};$('remix').onclick=()=>{pattern.forEach((r,i)=>r.forEach((_,j)=>r[j]=Math.random()<(i===2?.42:.18)));render()};['reverb','flanger','pan'].forEach(id=>$(id).oninput=effects);document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>$(b.dataset.min).classList.toggle('min'));document.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>$(b.dataset.max).classList.toggle('max'));$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();$('save').onclick=()=>{const data={version:1,pattern,bpm:$('bpm').value,kit:$('kit').value,preset:$('preset').value};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='nlc-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('load').onclick=()=>{const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{try{const d=JSON.parse(await input.files[0].text());if(!Array.isArray(d.pattern)||d.pattern.length!==4||!d.pattern.every(r=>Array.isArray(r)&&r.length===16))throw Error('Invalid pattern');d.pattern.forEach((r,i)=>r.forEach((v,j)=>pattern[i][j]=!!v));$('bpm').value=d.bpm||82;$('kit').value=d.kit||'dust';$('preset').value=d.preset||'organ';render();$('status').textContent='Project loaded'}catch(e){$('status').textContent='Could not load project: '+e.message}};input.click()};
+names.forEach((name,i)=>{const b=document.createElement('button');b.id='pad'+i;b.textContent=name+' · '+drumKeys[i].toUpperCase();b.onclick=()=>drum(i);$('pads').append(b)});synthKeys.forEach((letter,i)=>{const b=document.createElement('button');b.className='key'+([1,3,6,8,10].includes(i)?' black':'');b.dataset.note=i;b.innerHTML=`<span class="note">${letter.toUpperCase()}</span>`;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);startNote(i)};b.onpointerup=()=>endNote(i);b.onpointercancel=()=>endNote(i);b.onlostpointercapture=()=>endNote(i);$('keys').append(b)});render();
+function stop(){
+  runId++;clearInterval(timer);timer=null;position=0;
+  for(const n of [...held.keys()])endNote(n);
+  if(ctx)for(const source of scheduled){try{source.stop(ctx.currentTime+.015);}catch{}}
+  scheduled.clear();$('play').classList.remove('active');$('stop').classList.add('active');
+  document.querySelectorAll('.step.current,.melody-cell.current').forEach(b=>b.classList.remove('current'));
+  $('status').textContent='Stopped';
+}
+function tick(){
+  if(!ctx||ctx.state!=='running')return;
+  const s=settings(),id=runId,step=60/s.bpm/4;
+  if(nextTime<ctx.currentTime-.15)nextTime=ctx.currentTime+.02;
+  while(nextTime<ctx.currentTime+.085){
+    const j=position,t=nextTime;scheduleStep(graph,pattern,melody,j,t,s,true);
+    setTimeout(()=>{if(id!==runId||!timer)return;document.querySelectorAll('.step.current,.melody-cell.current').forEach(b=>b.classList.remove('current'));document.querySelectorAll('[data-step="'+j+'"],[data-melody-step="'+j+'"]').forEach(b=>b.classList.add('current'));pattern.forEach((row,i)=>{if(row[j])flashPad(i);});},Math.max(0,(t-ctx.currentTime)*1000));
+    position=(position+1)%16;nextTime+=step;
+  }
+}
+async function play(){
+  if(timer)return;const id=++runId;
+  try{init();await ctx.resume();if(id!==runId)return;nextTime=ctx.currentTime+.025;position=0;
+    $('stop').classList.remove('active');$('play').classList.add('active');timer=setInterval(tick,25);tick();$('status').textContent='Playing · '+settings().bpm+' BPM';
+  }catch(e){$('status').textContent='Audio unavailable: '+e.message;}
+}
+function view(which){const drums=which==='drums';$('drumPanel').hidden=!drums;$('synthPanel').hidden=drums;$('showDrums').setAttribute('aria-pressed',String(drums));$('showSynth').setAttribute('aria-pressed',String(!drums));$('mode').value=which;for(const n of [...held.keys()])endNote(n);$('status').textContent=drums?'Drum machine ready':'Synthesizer ready'}$('showDrums').onclick=()=>view('drums');$('showSynth').onclick=()=>view('synth');$('mode').onchange=()=>view($('mode').value);view('drums');$('play').onclick=play;$('stop').onclick=stop;$('bpm').onchange=()=>{if(timer){stop();play()}};$('clear').onclick=()=>{pattern.forEach(r=>r.fill(false));render()};$('remix').onclick=()=>{pattern.forEach((r,i)=>r.forEach((_,j)=>r[j]=Math.random()<(i===2?.42:.18)));render()};['reverb','flanger','pan','delay','vinyl'].forEach(id=>$(id).oninput=effects);renderMelody();$('clearMelody').onclick=()=>{melody.fill(-1);renderMelody();};$('export').onclick=exportWav;document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>$(b.dataset.min).classList.toggle('min'));document.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>$(b.dataset.max).classList.toggle('max'));$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();$('save').onclick=()=>{downloadBlob(new Blob([JSON.stringify({version:2,pattern,melody,...settings()},null,2)],{type:'application/json'}),'nlc-project.json');};
+$('load').onclick=()=>{
+  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
+  input.onchange=async()=>{try{
+    const file=input.files?.[0];if(!file)return;if(file.size>1000000)throw Error('Project too large');
+    const d=JSON.parse(await file.text());
+    if(!Array.isArray(d.pattern)||d.pattern.length!==4||!d.pattern.every(r=>Array.isArray(r)&&r.length===16))throw Error('Invalid pattern');
+    if(d.melody!==undefined&&(!Array.isArray(d.melody)||d.melody.length!==16||!d.melody.every(n=>Number.isInteger(n)&&n>=-1&&n<12)))throw Error('Invalid melody');
+    stop();d.pattern.forEach((r,i)=>r.forEach((v,j)=>pattern[i][j]=!!v));melody.fill(-1);if(d.melody)d.melody.forEach((n,j)=>melody[j]=n);
+    $('bpm').value=clamp(Number(d.bpm)||82,45,180);
+    for(const [id,fallback] of [['kit','dust'],['preset','organ'],['octave','4']]){$(id).value=Array.from($(id).options).some(o=>o.value===String(d[id]))?String(d[id]):fallback;}
+    for(const [id,fallback] of [['reverb',32],['flanger',35],['delay',22],['vinyl',15],['pan',0]]){$(id).value=Number.isFinite(d[id])?clamp(d[id]*100,id==='pan'?-100:0,100):fallback;}
+    effects();render();renderMelody();$('status').textContent='Project loaded';
+  }catch(e){$('status').textContent='Could not load project: '+e.message;}};input.click();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+window.addEventListener('pagehide',stop);
 const pressed=new Map();document.addEventListener('keydown',e=>{if(e.repeat||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase(),mode=$('mode').value;if(e.code==='Space'){e.preventDefault();timer?stop():play();return}if((mode==='drums'||mode==='split')&&drumKeys.includes(k)){e.preventDefault();drum(drumKeys.indexOf(k));return}if(mode!=='drums'&&synthKeys.includes(k)){e.preventDefault();const n=synthKeys.indexOf(k);pressed.set(e.code,n);startNote(n)}});document.addEventListener('keyup',e=>{if(pressed.has(e.code)){endNote(pressed.get(e.code));pressed.delete(e.code)}});window.addEventListener('blur',()=>{for(const n of held.keys())endNote(n);pressed.clear()});
 </script></body></html>
