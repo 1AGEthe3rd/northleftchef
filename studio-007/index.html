@@ -703,7 +703,7 @@ async function startPerformance(){
  try{
   init();await ctx.resume();if(epoch!==perf.epoch||!$('performance').open||document.hidden)return;
   perf.pending=false;perf.step=0;perf.bar=0;perf.next=ctx.currentTime+.04;perfApplyFx();
-  perf.timer=setInterval(perfTick,25);perfSceneUi();perfTick();
+  perf.timer=setInterval(()=>{try{perfTick();}catch(e){stop();perfStatus('Performance stopped: '+e.message);}},25);perfSceneUi();perfTick();
  }catch(e){stop();perfStatus('Audio unavailable: '+e.message);}
  finally{if(epoch===perf.epoch){perf.pending=false;perfSceneUi();}}
 }
@@ -864,8 +864,8 @@ function tick(){
   }
 }
 async function play(){
-  if(timer||finishTimer||perf.timer||perf.pending||document.hidden)return;const id=++runId;
-  try{init();await ctx.resume();if(id!==runId)return;nextTime=ctx.currentTime+.025;position=0;songStep=0;playingSong=arrangement.mode==='song'?{arrangement:copyArrangement(arrangement),settings:settings(),pattern:pattern.map(row=>row.slice()),melody:melody.slice()}:null;
+  if(timer||finishTimer||perf.timer||perf.pending||document.hidden||importBusy||projectBusy||sampleBusy||exporting||(micSession&&!micSession.started))return;const id=++runId;
+  try{init();await ctx.resume();if(id!==runId||document.hidden||perf.timer||perf.pending)return;nextTime=ctx.currentTime+.025;position=0;songStep=0;playingSong=arrangement.mode==='song'?{arrangement:copyArrangement(arrangement),settings:settings(),pattern:pattern.map(row=>row.slice()),melody:melody.slice()}:null;
     if(micSession?.started)micSession.lead=Math.max(0,nextTime-micSession.startedAt);
     if(capture){capture.origin=nextTime;capture.bpm=playingSong?.settings.bpm||settings().bpm;capture.beats=songBars()*4;}
     if(playingSong)scheduleRecordings(graph,nextTime,playingSong.settings,playingSong.arrangement,recordingSnapshot(),true);
