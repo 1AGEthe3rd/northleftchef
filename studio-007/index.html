@@ -745,7 +745,7 @@ function updateCollectionLabel(){
 const collectionArrangements={
  'soul-district-sessions':{bars:[4,8,4,8,4],roots:[3,10,0,8],qualities:['maj7','min7','min7','maj7'],bassMix:55,chordMix:38},
  'midnight-on-mlk':{bars:[4,8,4,12,4],roots:[0,8,3,10],qualities:['min7','maj7','maj7','sus2'],bassMix:38,chordMix:30},
- 'northwest-flavors':{bars:[4,8,4,12,4],roots:[2,7,0,9],qualities:['min7','maj','maj7','min7'],bassMix:60,chordMix:35},
+ 'cosmic-organ':{bars:[4,8,4,12,4],roots:[2,7,0,9],qualities:['min7','maj','maj7','min7'],bassMix:60,chordMix:35},
  'violet-rain':{bars:[8,8,4,8,4],roots:[9,5,0,7],qualities:['min7','maj7','maj7','sus2'],bassMix:40,chordMix:48}
 };
 function collectionArrangement(id){
@@ -780,7 +780,7 @@ function exportCollectionCover(){
   g.textAlign='center';g.fillStyle=d;g.font='bold 42px system-ui';g.fillText('NORTHLEFTCHEF',700,132);
   g.fillStyle=b;g.font='bold 34px system-ui';g.fillText('ACID LOFI · COLLECTION 001',700,194);
   g.fillStyle='#fff4fb';g.font='bold 74px system-ui';g.fillText(t.title,700,1100,1240);
-  g.fillStyle=a;g.font='34px system-ui';g.fillText('NORTHWEST FLAVORS',700,1190);
+  g.fillStyle=a;g.font='34px system-ui';g.fillText('ACID LOFI',700,1190);
   canvas.toBlob(blob=>{if(blob)downloadBlob(blob,t.id+'-cover.png');else $('status').textContent='Cover export unavailable.';},'image/png');
 }
 function mountCollection(){
