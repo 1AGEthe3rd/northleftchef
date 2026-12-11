@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NorthLeftChef • Virtual Café 001</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NorthLeftChef • Acid Lofi</title><meta name="description" content="NorthLeftChef — independent music label and virtual music studio in Portland's Soul District."><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M23%2027%20L23%2073%20L71%2073%20Z%22%20fill%3D%22none%22%20stroke%3D%22%238500ff%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2249.5%22%20cy%3D%2253%22%20r%3D%2219.5%22%20fill%3D%22%23ff9000%22%2F%3E%3Ccircle%20cx%3D%2260.5%22%20cy%3D%2245.5%22%20r%3D%223.2%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M50%209%20L65%2031%20L35%2031%20Z%22%20fill%3D%22%23ff1493%22%2F%3E%3C%2Fsvg%3E"><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font:600 16px system-ui,sans-serif}canvas{display:block}button,a{font:inherit}button{cursor:pointer;border:2px solid #1bfd9c;border-radius:24px;background:#06170f;color:white;padding:12px 18px;min-height:52px}button:active{background:#1bfd9c;color:#000}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;pointer-events:none}#hud>*{pointer-events:auto}#brand{background:#000d;border:1px solid #1bfd9c;border-radius:18px;padding:12px 16px;color:#1bfd9c;font-size:19px}#tools{display:flex;flex-wrap:wrap;justify-content:end;gap:7px}#tools button{padding:8px 12px;min-height:44px;background:#000d}#hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000e;border:1px solid #1bfd9c;border-radius:18px;padding:10px 16px;text-align:center;max-width:92vw}#crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;pointer-events:none;color:#1bfd9c}#panel{display:none;position:fixed;inset:auto 12px 80px 12px;margin:auto;max-width:480px;background:#050b09f5;border:2px solid #1bfd9c;border-radius:24px;padding:20px;box-shadow:0 0 50px #1bfd9c44}#panel h2{margin:0 0 10px}#panel p{line-height:1.45}#panel .row{display:flex;flex-wrap:wrap;gap:10px}#panel a{display:inline-block;border:2px solid #1bfd9c;border-radius:20px;padding:12px 16px;color:white;text-decoration:none;background:#063321}#panel input{max-width:100%}#mobile{position:fixed;bottom:90px;left:12px;display:none;grid-template-columns:repeat(3,60px);gap:5px}#mobile button{border-radius:18px;min-height:56px;padding:0}#mobile .blank{visibility:hidden}#message{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:#000e;border-radius:16px;padding:8px 15px;display:none;text-align:center}@media(pointer:coarse){#mobile{display:grid}#hint{font-size:13px;bottom:10px}#brand{font-size:15px;padding:9px}#tools button{font-size:13px}#panel{bottom:170px}}
 
 /* NLC_CONSOLE_001 */
@@ -595,7 +595,7 @@ INTERACT
 import * as THREE from './vendor/three.module.js';
 import { arrivalDoor, crossedParkingDoor, FRONT_LIMIT, parkingDoorAt, parkingDoors, parkingUrl } from './hq1-doorway.mjs';
 import { addInteriorFinish, buildGenevaStorefront } from './geneva-knauls.mjs';
-const scene=new THREE.Scene();scene.background=new THREE.Color('#a8b9c2');scene.fog=new THREE.Fog('#a8b9c2',36,68);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#100919');scene.fog=new THREE.Fog('#100919',36,68);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.position.set(-7,1.65,3);camera.rotation.order='YXZ';
 const entryDoor=arrivalDoor(location.search);
 if(entryDoor)camera.position.set(entryDoor.x,1.65,5.8);
@@ -604,7 +604,12 @@ const nlcHemisphere=new THREE.HemisphereLight(0xf7e5ce,0x655b4d,1.36);
 scene.add(nlcHemisphere);
 const nlcAmbient=new THREE.AmbientLight(0xeedacd,.56);
 scene.add(nlcAmbient);
-function light(x,y,z,color,intensity,dist){const l=new THREE.PointLight(color,intensity,dist);l.position.set(x,y,z);scene.add(l)}light(-4,3,1,0xffc88a,25,13);light(5,3,-2,0x1bfd9c,18,11);light(2,3,-12,0xbb40ff,26,12);light(-4,3,-15,0x3399ff,20,12);
+const nlcRoomLights=[];
+function light(x,y,z,color,intensity,dist){const l=new THREE.PointLight(color,intensity,dist);l.position.set(x,y,z);scene.add(l);nlcRoomLights.push({light:l,day:intensity,color});}
+light(-8,3.4,-2,0xffc88a,25,13);
+light(7,3.4,-2,0x1bfd9c,18,11);
+light(11,3.4,3,0xbb40ff,26,12);
+light(-12,3.4,3,0x3399ff,20,12);
 function mat(color,emissive='#000000',strength=0){return new THREE.MeshStandardMaterial({color,roughness:.7,emissive,emissiveIntensity:strength,side:THREE.DoubleSide})}
 const wood=mat('#88654a'),dark=mat('#343b36'),black=mat('#050608'),green=mat('#123a2c','#1bfd9c',.4),pink=mat('#422044','#e62aff',.6),white=mat('#d9d9d0'),floor=mat('#65574a');
 function box(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o}
@@ -745,7 +750,7 @@ function updateDJScreen(time){
 
     g.fillStyle='#ff62d9';
     g.font='bold 42px system-ui';
-    g.fillText('VIRTUAL DJ STAGE',w/2,175);
+    g.fillText('ACID LOFI • NORTHWEST FLAVORS',w/2,175);
 
     for(let i=0;i<48;i++){
         const height=25+Math.abs(Math.sin(time*2+i*.42))*170;
@@ -755,24 +760,94 @@ function updateDJScreen(time){
 
     g.fillStyle='#aaaaaa';
     g.font='24px system-ui';
-    g.fillText('LIVE BROADCASTING — COMING SOON',w/2,h-20);
+    g.fillText('NLC RADIO — PUBLIC BROADCAST PLANNED',w/2,h-20);
 
     djTexture.needsUpdate=true;
 }
 
+// NLC ACID LOFI 001 — removable interior art and fluorescent fixtures.
+// Visual approximation of founder's provisional ringless geometric mark.
+// All additions are wall/ceiling mounted; no entrances or movement logic changed.
+const nlcPalette={purple:'#8500ff',pink:'#ff1493',orange:'#ff9000',green:'#1bfd9c'};
+function nlcGraphic(kind){
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+  const g=canvas.getContext('2d'),p=nlcPalette;
+  g.fillStyle='#09060e';g.fillRect(0,0,512,512);
+  function tri(x1,y1,x2,y2,x3,y3,color,stroke=false){
+    g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x3,y3);g.closePath();
+    if(stroke){g.strokeStyle=color;g.lineWidth=13;g.lineJoin='round';g.stroke();}
+    else{g.fillStyle=color;g.fill();}
+  }
+  function disc(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();}
+  if(kind==='logo'){
+    tri(119,139,119,378,359,378,p.purple,true);
+    tri(256,46,332,160,180,160,p.pink);
+    disc(253,272,100,p.orange);disc(308,233,16,'#000');
+  }else if(kind==='northwest'){
+    disc(374,125,54,p.pink);
+    tri(35,362,188,112,343,362,p.purple);
+    tri(188,112,146,181,213,150,'#f1e7ff');
+    tri(195,362,339,170,488,362,p.green);
+    g.strokeStyle=p.pink;g.lineWidth=4;
+    for(let i=0;i<5;i++){g.beginPath();g.moveTo(60+i*20,390+i*9);g.lineTo(452-i*20,390+i*9);g.stroke();}
+  }else if(kind==='sound'){
+    disc(256,231,145,p.purple);disc(256,231,115,'#09060e');disc(256,231,47,p.orange);disc(256,231,10,'#09060e');
+    g.strokeStyle=p.green;g.lineWidth=4;
+    for(let i=0;i<3;i++){g.beginPath();g.arc(256,231,66+i*15,.2,5.3);g.stroke();}
+    for(let i=0;i<18;i++){g.fillStyle=i%2?p.pink:p.green;const h=12+Math.abs(Math.sin(i*1.17))*43;g.fillRect(74+i*20,429-h,9,h);}
+  }
+  if(kind!=='logo'){
+    g.strokeStyle=p.purple;g.lineWidth=6;g.strokeRect(14,14,484,484);
+    g.font='bold 27px system-ui';g.textAlign='center';g.fillStyle=p.green;g.fillText(kind==='northwest'?'NORTHWEST FLAVORS':'ACID LOFI',256,63);
+    g.font='bold 19px system-ui';g.fillStyle=p.orange;g.fillText('NORTHLEFTCHEF',256,478);
+  }
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  return texture;
+}
+function nlcPoster(kind,x,y,z,rot,w,h){
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:nlcGraphic(kind),toneMapped:false}));
+  mesh.position.set(x,y,z);mesh.rotation.y=rot;scene.add(mesh);
+}
+nlcPoster('logo',14.84,2.36,2.1,-Math.PI/2,2.7,2.7);
+nlcPoster('northwest',-14.84,2.25,-2.8,Math.PI/2,2.3,2.3);
+nlcPoster('sound',-14.84,2.25,2.1,Math.PI/2,2.3,2.3);
+nlcPoster('sound',14.84,2.25,-3.1,-Math.PI/2,2.3,2.3);
+const nlcFluorescents=[];
+function uvStrip(x,y,z,w,h,d,color){
+  const material=new THREE.MeshBasicMaterial({color,toneMapped:false});
+  const mesh=box(x,y,z,w,h,d,material);nlcFluorescents.push(mesh);
+}
+for(const x of [-14.72,14.72]){
+  uvStrip(x,3.71,0,.055,.045,12.6,nlcPalette.purple);
+  uvStrip(x,.16,0,.045,.035,12.6,nlcPalette.green);
+}
+for(const x of [-7.5,7.5]){
+  uvStrip(x,3.71,-6.66,13.5,.045,.055,nlcPalette.pink);
+}
+const nlcExteriorLights=scene.children.filter(o=>o.isDirectionalLight).map(light=>({light,day:light.intensity}));
+const nlcUVColors=[0x8a20ff,0x5610ff,0xd625ff,0x3722c9];
 // Lighting presets
 const lightModes=[
     {name:'DAY',ambient:1.3,hemisphere:2.2},
     {name:'EVENING',ambient:.45,hemisphere:1.1},
-    {name:'LATE NIGHT',ambient:.15,hemisphere:.45}
+    {name:'LATE NIGHT',ambient:.15,hemisphere:.45},
+    {name:'BLACKLIGHT',ambient:.035,hemisphere:.12}
 ];
 
-let lightMode=1;
+let lightMode=3;
 
 function setNLCLighting(){
     const mode=lightModes[lightMode];
     nlcAmbient.intensity=mode.ambient;
     nlcHemisphere.intensity=mode.hemisphere;
+    const uv=mode.name==='BLACKLIGHT';
+    nlcAmbient.color.set(uv?0x7043b4:0xeedacd);
+    nlcHemisphere.color.set(uv?0x663aab:0xf7e5ce);
+    scene.background.set(uv?'#100919':'#a8b9c2');scene.fog.color.copy(scene.background);
+    nlcExteriorLights.forEach(({light,day})=>{light.intensity=uv?.045:day;});
+    nlcRoomLights.forEach(({light,day,color},i)=>{light.color.set(uv?nlcUVColors[i]:color);light.intensity=uv?5:day;});
+    amber.emissiveIntensity=uv?0:1.2;
+    nlcFluorescents.forEach(mesh=>{mesh.visible=uv;});
     document.getElementById('nlcLights').textContent='💡 '+mode.name;
 }
 
@@ -799,7 +874,7 @@ function target(obj,name,info,action){
 target(
     box(-10,1.3,-2.2,1.8,.8,.7,green),
     'Café Counter',
-    'Welcome to NorthLeftChef! Virtual café service is coming soon.'
+    'NorthLeftChef — independent music label. Café service is planned for a later phase.'
 );
 
 // Café radio
@@ -838,7 +913,7 @@ label('DJ DECKS',10.5,2.2,-2.2,'#1bfd9c',45);
 label('STUDIO 007',7.5,2.7,-4.5,'#ffffff',45);
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
-function show(t){if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();}}
+function show(t){if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
 document.getElementById('close').onclick=()=>{panel.style.display='none';panelOpen=false};
 
 function nlcNearbyDoor(){
