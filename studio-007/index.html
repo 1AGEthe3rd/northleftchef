@@ -313,9 +313,8 @@ async function beginCapture(){
  if(capture){stop();return;}
  if(takes.length>=maxTakes){setRecStatus('Remove a take before recording another.');return;}
  if(importBusy||projectBusy)return;
- const epoch=++recordEpoch;
- stop();arrangement.mode='song';updateArrangementInfo();view('synth');
- $('recording').close();
+ stop();const epoch=++recordEpoch;arrangement.mode='song';updateArrangementInfo();view('synth');
+ if($('recording').open)$('recording').close();document.activeElement?.blur();
  try{
   init();await ctx.resume();if(epoch!==recordEpoch||document.hidden)return;
   capture={origin:0,bpm:settings().bpm,beats:songBars()*4,notes:[]};recPending.clear();
@@ -480,6 +479,7 @@ function wavBlob(buffer,normalize=false){
 }
 async function exportWav(){
   if(exporting)return;
+  if(capture||importBusy||projectBusy){setRecStatus('Finish recording or importing before exporting.');return;}
   const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   if(!Offline){$('status').textContent='WAV export is unavailable in this browser.';return;}
   exporting=true;$('export').disabled=true;
@@ -500,7 +500,7 @@ async function exportWav(){
 function render(){const root=$('steps');root.replaceChildren();pattern.forEach((row,i)=>{const label=document.createElement('span');label.className='name';label.textContent=names[i];root.append(label);row.forEach((on,j)=>{const b=document.createElement('button');b.className='step'+(on?' on':'');b.setAttribute('aria-label',`${names[i]} step ${j+1}`);b.setAttribute('aria-pressed',String(on));b.onclick=()=>{pattern[i][j]=!pattern[i][j];render()};b.dataset.step=j;root.append(b)})})}
 names.forEach((name,i)=>{const b=document.createElement('button');b.id='pad'+i;b.textContent=name+' · '+drumKeys[i].toUpperCase();b.onclick=()=>drum(i);$('pads').append(b)});synthKeys.forEach((letter,i)=>{const b=document.createElement('button');b.className='key'+([1,3,6,8,10].includes(i)?' black':'');b.dataset.note=i;b.innerHTML=`<span class="note">${letter.toUpperCase()}</span>`;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);startNote(i)};b.onpointerup=()=>endNote(i);b.onpointercancel=()=>endNote(i);b.onlostpointercapture=()=>endNote(i);$('keys').append(b)});render();
 function stop(){
-  runId++;clearInterval(timer);clearTimeout(finishTimer);finishTimer=null;timer=null;position=0;songStep=0;playingSong=null;
+  recordEpoch++;runId++;clearInterval(timer);clearTimeout(finishTimer);finishTimer=null;timer=null;position=0;songStep=0;playingSong=null;
   for(const n of [...held.keys()])endNote(n);
   if(ctx)for(const source of scheduled){try{source.stop(ctx.currentTime+.015);}catch{}}
   const captured=finishCapture();scheduled.clear();$('play').classList.remove('active');$('stop').classList.add('active');
@@ -542,7 +542,7 @@ $('load').onclick=()=>{
   if(importBusy||projectBusy||capture)return;
   const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
   input.onchange=async()=>{try{
-    const file=input.files?.[0];if(!file)return;if(file.size>maxProjectBytes)throw Error('Project too large');
+    const file=input.files?.[0];if(!file||importBusy||projectBusy||capture)return;if(file.size>maxProjectBytes)throw Error('Project too large');
     projectBusy=true;
     const d=JSON.parse(await file.text());
     if(!Array.isArray(d.pattern)||d.pattern.length!==4||!d.pattern.every(r=>Array.isArray(r)&&r.length===16))throw Error('Invalid pattern');
