@@ -685,12 +685,7 @@ box(-4.8,.8,-2.4,3.5,1.5,1.2,wood);box(-4.8,1.58,-2.4,3.7,.15,1.35,white);box(-5
 for(const [x,z] of [[-3,3],[2.8,3],[3,-2],[-2,-4]]){cylinder(x,.72,z,.85,.12,wood);cylinder(x,.35,z,.12,.7,dark);for(const [dx,dz] of [[-1.2,0],[1.2,0],[0,1.2]]){box(x+dx,.45,z+dz,.65,.13,.65,green);box(x+dx,.22,z+dz,.12,.5,.12,black)}}
 // plants
 for(const [x,z] of [[-6,6],[6,6],[-6,-5]]){cylinder(x,.36,z,.38,.72,wood);cylinder(x,1.05,z,.55,.9,green)}
-// studio stage, equipment desk, screen, beat machine, DJ decks
-box(0,.25,-16,10,.5,5,black);box(0,.95,-17.5,7.8,.22,1.5,wood);box(0,1.6,-18.1,2.8,1.3,.16,green);label('NLC STUDIO',0,2.9,-21.8,'#1bfd9c',90);
-box(-2.7,1.13,-17.1,1.4,.12,.7,pink);box(2.7,1.13,-17.1,1.4,.12,.7,green);box(0,1.1,-16.7,1.1,.12,.7,dark);
-for(const [x,z,txt,col] of [[-5.7,-10,'COSMIC 1969','#ff5ce8'],[5.7,-12,'BLACKLIGHT','#4de4ff'],[-5.7,-18,'MAKE NOISE','#a4ff4d']]){const p=box(x,2.4,z,.07,2.3,2.6,mat(col,col,.65));label(txt,x+(x<0?.08:-.08),2.5,z,col,40,x<0?Math.PI/2:-Math.PI/2)}
-for(const [x,z] of [[-4,-15],[4,-15]]){box(x,1.6,z,.9,2.1,.75,black);cylinder(x,2.1,z,.3,.12,pink);cylinder(x,1.4,z,.2,.12,green)}
-
+// Legacy studio props replaced by dedicated equipment stations below.
 
 // Restore normal scene behavior
 scene.add=nlcSceneAdd;
@@ -885,32 +880,107 @@ target(
     'radio'
 );
 
-// Music studio equipment
-target(
-    box(7.5,1.6,-4.5,2.6,1.2,.3,pink),
-    'Studio Touchscreen',
-    'Launch the NorthLeftChef music studio.',
-    'studio'
-);
-
-target(
-    box(10.5,1.15,-2.2,2.1,.3,1.1,green),
-    'DJ Decks',
-    'Open the NorthLeftChef DJ booth.',
-    'dj'
-);
-
-target(
-    box(4.5,1.15,-2.2,2.1,.3,1.1,pink),
-    'Beat Machine',
-    'Open the touchscreen beat workstation.',
-    'studio'
-);
-
-// Equipment labels
-label('BEAT MACHINE',4.5,2.2,-2.2,'#ff62d9',45);
-label('DJ DECKS',10.5,2.2,-2.2,'#1bfd9c',45);
-label('STUDIO 007',7.5,2.7,-4.5,'#ffffff',45);
+// NLC RENOVATION 002 — purpose-built blacklight studio hardware.
+const nlcCase=mat('#17121f'),nlcMetal=mat('#35313e'),nlcRubber=mat('#08080c');
+const nlcKey=mat('#e6e0ef','#b9a1e9',.18);
+const nlcNeon={};
+for(const [key,color] of Object.entries(nlcPalette)){
+  nlcNeon[key]=new THREE.MeshBasicMaterial({color,toneMapped:false});
+}
+const nlcEquipmentObstacles=[];
+function nlcDesk(x,z,w,d){
+  box(x,1.01,z,w,.13,d,nlcCase);
+  box(x,1.075,z+d/2-.035,w,.028,.065,nlcNeon.purple);
+  for(const dx of [-w/2+.18,w/2-.18]){
+    for(const dz of [-d/2+.13,d/2-.13])box(x+dx,.49,z+dz,.095,.98,.095,nlcMetal);
+    box(x+dx,.24,z,.10,.07,d-.15,nlcMetal);
+  }
+  nlcEquipmentObstacles.push({x,z,w,d});
+}
+function nlcBadge(x,y,z,w=.22){
+  const badge=new THREE.Mesh(new THREE.PlaneGeometry(w,w),new THREE.MeshBasicMaterial({map:nlcLogoTexture,toneMapped:false}));
+  badge.position.set(x,y,z);scene.add(badge);
+}
+const nlcLogoTexture=nlcGraphic('logo');
+function nlcProxy(x,y,z,w,h,d,name,info,action){
+  const proxy=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  proxy.position.set(x,y,z);scene.add(proxy);target(proxy,name,info,action);
+}
+function nlcFaceDisc(x,y,z,r,depth,material){
+  const mesh=cylinder(x,y,z,r,depth,material);mesh.rotation.x=Math.PI/2;return mesh;
+}
+function nlcSpeaker(x,z){
+  box(x,1.62,z,.63,1.03,.55,nlcCase);
+  box(x,1.62,z+.286,.55,.94,.025,nlcRubber);
+  nlcFaceDisc(x,1.40,z+.31,.21,.03,nlcNeon.purple);
+  nlcFaceDisc(x,1.40,z+.335,.176,.04,nlcMetal);
+  nlcFaceDisc(x,1.40,z+.36,.065,.035,nlcRubber);
+  nlcFaceDisc(x,1.92,z+.31,.093,.035,nlcNeon.orange);
+  nlcFaceDisc(x,1.92,z+.34,.064,.035,nlcRubber);
+  box(x,1.13,z+.31,.06,.035,.025,nlcNeon.green);
+}
+// Beat machine: 4x4 fluorescent pads, knobs and display.
+nlcDesk(4.5,-2.65,3.2,1.55);
+box(4.5,1.17,-2.60,2.14,.19,1.08,nlcCase);
+box(4.5,1.22,-2.055,2.10,.045,.025,nlcNeon.purple);
+for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+  const color=['purple','pink','green','orange'][row];
+  box(3.88+col*.26,1.29,-2.92+row*.22,.215,.055,.18,nlcNeon[color]);
+}
+box(5.23,1.28,-2.91,.48,.03,.25,nlcNeon.green);
+box(5.23,1.30,-2.91,.41,.012,.18,nlcRubber);
+for(let i=0;i<3;i++){
+  cylinder(4.94+i*.25,1.32,-2.53,.081,.10,nlcMetal);
+  box(4.94+i*.25,1.375,-2.55,.025,.01,.05,nlcNeon.orange);
+}
+nlcBadge(5.23,1.18,-2.047,.15);
+nlcProxy(4.5,1.27,-2.60,2.18,.44,1.13,'Beat Machine','Open Studio 007 to compose beats.','studio');
+// DJ station: dual turntables, tonearms and central mixer.
+nlcDesk(10.5,-2.65,3.9,1.55);
+box(10.5,1.17,-2.65,3.46,.20,1.14,nlcCase);
+for(const x of [9.40,11.60]){
+  cylinder(x,1.30,-2.66,.47,.07,nlcNeon.purple);
+  cylinder(x,1.35,-2.66,.425,.05,nlcRubber);
+  for(const radius of [.17,.27,.36]){
+    const ring=new THREE.Mesh(new THREE.RingGeometry(radius-.005,radius,48),new THREE.MeshBasicMaterial({color:'#3e2859',side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;ring.position.set(x,1.379,-2.66);scene.add(ring);
+  }
+  cylinder(x,1.39,-2.66,.105,.025,nlcNeon.orange);
+  cylinder(x,1.41,-2.66,.025,.02,nlcMetal);
+  cylinder(x+.49,1.33,-3.01,.075,.10,nlcMetal);
+  const arm=box(x+.37,1.40,-2.86,.042,.035,.36,nlcNeon.green);arm.rotation.y=-.52;
+  box(x+.29,1.39,-2.69,.09,.04,.11,nlcMetal);
+  box(x-.46,1.29,-2.20,.12,.035,.10,nlcNeon.pink);
+}
+for(let i=0;i<4;i++){
+  const x=10.14+i*.24;
+  cylinder(x,1.31,-2.98,.055,.07,nlcMetal);
+  box(x,1.29,-2.58,.032,.015,.33,nlcRubber);
+  box(x,1.32,-2.70+(i%3)*.09,.10,.04,.055,nlcNeon.green);
+}
+box(10.5,1.29,-2.19,.48,.015,.035,nlcRubber);
+box(10.5,1.32,-2.19,.075,.04,.12,nlcNeon.pink);
+nlcBadge(10.5,1.18,-2.064,.15);
+nlcProxy(10.5,1.27,-2.65,3.5,.44,1.19,'DJ Decks','Open Studio 008 to mix local music files.','dj');
+// Recording desk: monitor, MIDI keyboard and nearfield monitors.
+nlcDesk(7.5,-5.5,4.7,1.4);
+box(7.5,1.16,-5.77,.48,.12,.48,nlcMetal);
+box(7.5,1.45,-5.88,.10,.50,.10,nlcMetal);
+box(7.5,1.88,-5.91,1.78,.94,.13,nlcCase);
+const nlcMonitorArt=new THREE.Mesh(new THREE.PlaneGeometry(1.65,.81),new THREE.MeshBasicMaterial({map:nlcGraphic('sound'),toneMapped:false}));
+nlcMonitorArt.position.set(7.5,1.88,-5.835);scene.add(nlcMonitorArt);
+box(7.5,1.16,-5.08,1.9,.13,.62,nlcCase);
+for(let i=0;i<14;i++)box(6.65+i*.13,1.245,-4.99,.117,.055,.40,nlcKey);
+for(let i=0;i<13;i++)if([0,1,3,4,5].includes(i%7))box(6.715+i*.13,1.29,-5.15,.075,.07,.23,nlcRubber);
+nlcSpeaker(5.69,-5.70);nlcSpeaker(9.31,-5.70);
+nlcProxy(7.5,1.79,-5.85,1.9,1.05,.35,'Studio Touchscreen','Launch Studio 007.','studio');
+nlcProxy(7.5,1.24,-5.08,1.95,.28,.64,'MIDI Keyboard','Open Studio 007 synthesizer.','studio');
+label('BEAT MACHINE',4.5,2.17,-2.78,'#ff62d9',45);
+label('DJ DECKS',10.5,2.17,-2.78,'#1bfd9c',45);
+label('STUDIO 007',7.5,2.69,-5.82,'#ffffff',45);
+function nlcDeskBlocked(x,z){
+  return nlcEquipmentObstacles.some(o=>Math.abs(x-o.x)<o.w/2+.24&&Math.abs(z-o.z)<o.d/2+.24);
+}
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
 function show(t){if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
@@ -1242,6 +1312,6 @@ if (!Number.isFinite(camera.position.x) ||
 const combinedForward=Math.max(-1,Math.min(1,fw+nlcInput.forward));
 const combinedSide=Math.max(-1,Math.min(1,side+nlcInput.side));let dx=(Math.sin(yaw)*-combinedForward+Math.cos(yaw)*combinedSide)*speed,dz=(-Math.cos(yaw)*combinedForward-Math.sin(yaw)*combinedSide)*speed;const nx=camera.position.x+dx,nz=camera.position.z+dz;const crossedDoor = crossedParkingDoor(camera.position.x,camera.position.z,nx,nz);
 if (crossedDoor) { location.assign(parkingUrl(crossedDoor.id)); return; }
-const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){camera.position.x=Math.max(-14.5,Math.min(14.5,nx));camera.position.z=Math.max(-6.5,Math.min(FRONT_LIMIT,nz))}}nlcUpdateInteract();updateDJScreen(performance.now()/1000);renderer.render(scene,camera);
+const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();updateDJScreen(performance.now()/1000);renderer.render(scene,camera);
 }animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
