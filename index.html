@@ -854,6 +854,10 @@ lightButton.onclick=()=>{
 };
 
 document.getElementById('tools').appendChild(lightButton);
+const recordsButton=document.createElement('button');
+recordsButton.type='button';recordsButton.textContent='Records';recordsButton.setAttribute('aria-label','Open NorthLeftChef Records listening room');
+recordsButton.onclick=()=>location.assign('./records/');
+document.getElementById('tools').appendChild(recordsButton);
 setNLCLighting();
 
 
@@ -978,12 +982,30 @@ nlcProxy(7.5,1.24,-5.08,1.95,.28,.64,'MIDI Keyboard','Open Studio 007 synthesize
 label('BEAT MACHINE',4.5,2.17,-2.78,'#ff62d9',45);
 label('DJ DECKS',10.5,2.17,-2.78,'#1bfd9c',45);
 label('STUDIO 007',7.5,2.69,-5.82,'#ffffff',45);
+// Build 008 — record label listening kiosk. Kept against the café back wall.
+const recordsFrame=box(-11.2,2.18,-6.63,2.8,2.25,.20,nlcCase);
+const recordsCanvas=document.createElement('canvas');recordsCanvas.width=768;recordsCanvas.height=608;
+const rc=recordsCanvas.getContext('2d');rc.fillStyle='#100719';rc.fillRect(0,0,768,608);
+rc.strokeStyle=nlcPalette.purple;rc.lineWidth=9;rc.strokeRect(15,15,738,578);
+rc.fillStyle=nlcPalette.pink;rc.font='bold 43px system-ui';rc.textAlign='center';rc.fillText('NORTHLEFTCHEF',384,84);
+rc.fillStyle=nlcPalette.orange;rc.font='bold 71px system-ui';rc.fillText('RECORDS',384,157);
+rc.fillStyle='#07040c';rc.beginPath();rc.arc(384,329,137,0,Math.PI*2);rc.fill();
+rc.strokeStyle=nlcPalette.purple;rc.lineWidth=5;
+for(const radius of [75,100,129]){rc.beginPath();rc.arc(384,329,radius,0,Math.PI*2);rc.stroke();}
+rc.fillStyle=nlcPalette.orange;rc.beginPath();rc.arc(384,329,52,0,Math.PI*2);rc.fill();
+rc.fillStyle='#07040c';rc.beginPath();rc.arc(384,329,8,0,Math.PI*2);rc.fill();
+rc.fillStyle=nlcPalette.green;rc.font='bold 31px system-ui';rc.fillText('LISTENING ROOM',384,517);
+rc.fillStyle='#d9b2f7';rc.font='24px system-ui';rc.fillText('ORIGINAL RELEASES · ACID LOFI',384,561);
+const recordsTexture=new THREE.CanvasTexture(recordsCanvas);recordsTexture.colorSpace=THREE.SRGBColorSpace;
+const recordsDisplay=new THREE.Mesh(new THREE.PlaneGeometry(2.65,2.1),new THREE.MeshBasicMaterial({map:recordsTexture,toneMapped:false}));
+recordsDisplay.position.set(-11.2,2.18,-6.51);scene.add(recordsDisplay);
+nlcProxy(-11.2,2.18,-6.49,2.8,2.25,.21,'NorthLeftChef Records','Browse original music or prepare private release drafts.','records');
 function nlcDeskBlocked(x,z){
   return nlcEquipmentObstacles.some(o=>Math.abs(x-o.x)<o.w/2+.24&&Math.abs(z-o.z)<o.d/2+.24);
 }
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
-function show(t){if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
+function show(t){if(t.action==='records'){location.assign('./records/');return;}if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
 document.getElementById('close').onclick=()=>{panel.style.display='none';panelOpen=false};
 
 function nlcNearbyDoor(){
