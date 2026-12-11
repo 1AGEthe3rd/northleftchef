@@ -58,11 +58,13 @@ html,body,.app,.work,.panel,.content{background-image:none!important}
 
 /* Acid Lofi sound workstation */
 .melody-scroll{overflow-x:auto;flex-shrink:0}.melody-grid{display:grid;grid-template-columns:repeat(16,minmax(54px,1fr));gap:5px;min-width:880px}.melody-cell{display:grid;gap:3px;text-align:center;font-size:12px;color:#dda7fa}.melody-cell select{padding:6px 3px;border-radius:8px;border-color:#7650ad;font-size:13px;width:100%;min-height:38px}.melody-cell.current{outline:2px solid var(--green);border-radius:6px}.export-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.export-controls button{border-color:#a855f7}.brand{color:#ff9a32}.synth .head{color:#ff8ce3}
-</style></head><body><div class="app"><header class="bar"><span class="brand">◉ NLC STUDIO 007</span><button id="play" class="transport play" aria-label="Play">▶</button><button id="stop" class="transport stop" aria-label="Stop">■</button><button id="showDrums" class="viewtab" aria-pressed="true">🥁 Drums</button><button id="showSynth" class="viewtab" aria-pressed="false">🎹 Synth</button><label class="small">BPM <input id="bpm" type="number" min="45" max="180" value="82" style="width:67px;background:#111;color:#fff;border:1px solid #397b61;border-radius:10px;padding:8px"></label><label class="small">Keyboard <select id="mode"><option value="synth">Synth</option><option value="drums">Drums</option></select></label><button id="save">Save project</button><label class="small">Bars <select id="bars"><option>4</option><option selected>8</option><option>16</option></select></label><button id="export">Export WAV</button><button id="load">Load project</button><button id="full">⛶ Full screen</button></header><main class="work"><section class="panel drum" id="drumPanel"><div class="head">● Drum Machine <span class="tools"><button data-min="drumPanel" aria-label="Minimize drums">−</button><button data-max="drumPanel" aria-label="Maximize drums">□</button></span></div><div class="content"><div class="controls"><label>Kit <select id="kit"><option value="dust">Dusty Tape</option><option value="space">Space Rock</option><option value="arcade">Arcade Dust</option><option value="lofi">Northwest Lofi</option></select></label><button id="remix">✦ Remix</button><button id="clear">Clear</button></div><div class="scroll"><div class="steps" id="steps"></div></div><div class="pads" id="pads"></div><p class="hint">Drum keys: A S D F. Tap steps to build your groove.</p></div></section><section class="panel synth" id="synthPanel" hidden><div class="head">● Psychedelic Synth <span class="tools"><button data-min="synthPanel" aria-label="Minimize synth">−</button><button data-max="synthPanel" aria-label="Maximize synth">□</button></span></div><div class="content"><div class="controls"><label>Preset <select id="preset"><option value="organ">1969 Cosmic Organ</option><option value="pad">Moonlight Pad</option><option value="acid">Acid Bass</option><option value="arcade">Arcade Dream</option><option value="piano">Dusty Electric Piano</option><option value="bass">Warm Tape Bass</option></select></label><label>Octave <select id="octave"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label></div><div class="controls"><label>Reverb <input id="reverb" type="range" min="0" max="100" value="32"></label><label>Flanger <input id="flanger" type="range" min="0" max="100" value="35"></label><label>Pan <input id="pan" type="range" min="-100" max="100" value="0"></label><label>Delay <input id="delay" type="range" min="0" max="100" value="22"></label><label>Vinyl <input id="vinyl" type="range" min="0" max="100" value="15"></label></div><p class="sub">Hold keys to play. Set notes in the melody sequencer to include them in saved projects and WAV exports.</p><div class="export-controls"><strong>Melody · 16 steps</strong><button id="clearMelody">Clear notes</button></div><div class="melody-scroll"><div class="melody-grid" id="melody"></div></div><div class="keys" id="keys"></div><p class="hint">Synth keys: Z S X D C V G B H N J M (chromatic). Switch to Drums to use A S D F for drum pads.</p></div></section></main><footer class="status" id="status" role="status">Ready · Tap Play or press an instrument key to enable audio.</footer></div><script>
+.collection-tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px;border:1px solid #69449b;border-radius:14px;background:#160d24}.collection-tools label{color:#ffab57;font-size:13px;font-weight:700}.collection-tools button,.collection-tools select,.collection-tools a{font-size:14px;min-height:40px;padding:8px 12px}.collection-tools a{color:#1bfd9c}.collection-info{font-size:12px;color:#e3c1f5;flex-basis:100%}
+</style></head><body><div class="app"><header class="bar"><span class="brand">◉ NLC STUDIO 007</span><button id="play" class="transport play" aria-label="Play">▶</button><button id="stop" class="transport stop" aria-label="Stop">■</button><button id="showDrums" class="viewtab" aria-pressed="true">🥁 Drums</button><button id="showSynth" class="viewtab" aria-pressed="false">🎹 Synth</button><label class="small">BPM <input id="bpm" type="number" min="45" max="180" value="82" style="width:67px;background:#111;color:#fff;border:1px solid #397b61;border-radius:10px;padding:8px"></label><label class="small">Keyboard <select id="mode"><option value="synth">Synth</option><option value="drums">Drums</option></select></label><button id="save">Save project</button><label class="small">Bars <select id="bars"><option>4</option><option selected>8</option><option>16</option></select></label><button id="export">Export WAV</button><button id="load">Load project</button><button id="full">⛶ Full screen</button></header><section class="collection-tools" aria-label="Acid Lofi Collection 001"><label>Collection 001 <select id="collectionTrack" aria-label="Choose working composition"></select></label><button id="loadCollection">Load groove</button><button id="coverExport" disabled>Cover PNG</button><a id="releaseDesk" href="../records/">Release desk</a><span id="collectionInfo" class="collection-info">Choose an editable original starter groove. Save your current project first.</span></section><main class="work"><section class="panel drum" id="drumPanel"><div class="head">● Drum Machine <span class="tools"><button data-min="drumPanel" aria-label="Minimize drums">−</button><button data-max="drumPanel" aria-label="Maximize drums">□</button></span></div><div class="content"><div class="controls"><label>Kit <select id="kit"><option value="dust">Dusty Tape</option><option value="space">Space Rock</option><option value="arcade">Arcade Dust</option><option value="lofi">Northwest Lofi</option></select></label><button id="remix">✦ Remix</button><button id="clear">Clear</button></div><div class="scroll"><div class="steps" id="steps"></div></div><div class="pads" id="pads"></div><p class="hint">Drum keys: A S D F. Tap steps to build your groove.</p></div></section><section class="panel synth" id="synthPanel" hidden><div class="head">● Psychedelic Synth <span class="tools"><button data-min="synthPanel" aria-label="Minimize synth">−</button><button data-max="synthPanel" aria-label="Maximize synth">□</button></span></div><div class="content"><div class="controls"><label>Preset <select id="preset"><option value="organ">1969 Cosmic Organ</option><option value="pad">Moonlight Pad</option><option value="acid">Acid Bass</option><option value="arcade">Arcade Dream</option><option value="piano">Dusty Electric Piano</option><option value="bass">Warm Tape Bass</option></select></label><label>Octave <select id="octave"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label></div><div class="controls"><label>Reverb <input id="reverb" type="range" min="0" max="100" value="32"></label><label>Flanger <input id="flanger" type="range" min="0" max="100" value="35"></label><label>Pan <input id="pan" type="range" min="-100" max="100" value="0"></label><label>Delay <input id="delay" type="range" min="0" max="100" value="22"></label><label>Vinyl <input id="vinyl" type="range" min="0" max="100" value="15"></label></div><p class="sub">Hold keys to play. Set notes in the melody sequencer to include them in saved projects and WAV exports.</p><div class="export-controls"><strong>Melody · 16 steps</strong><button id="clearMelody">Clear notes</button></div><div class="melody-scroll"><div class="melody-grid" id="melody"></div></div><div class="keys" id="keys"></div><p class="hint">Synth keys: Z S X D C V G B H N J M (chromatic). Switch to Drums to use A S D F for drum pads.</p></div></section></main><footer class="status" id="status" role="status">Ready · Tap Play or press an instrument key to enable audio.</footer></div><script type="module">
+import {collection,collectionTrack,collectionTitle} from '../records/collection-001.mjs';
 'use strict';
 const $=id=>document.getElementById(id),names=['Tape Kick','Dust Snare','Vinyl Hat','Space Clap'],drumKeys=['a','s','d','f'],synthKeys=['z','s','x','d','c','v','g','b','h','n','j','m'];
 const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
-let ctx,graph,timer=null,position=0,nextTime=0,runId=0,exporting=false;
+let ctx,graph,timer=null,position=0,nextTime=0,runId=0,exporting=false,activeCollection=null;
 const held=new Map(),scheduled=new Set(),pattern=Array.from({length:4},()=>Array(16).fill(false)),melody=Array(16).fill(-1);
 pattern[0][0]=pattern[0][8]=true;pattern[1][4]=pattern[1][12]=true;for(let i=0;i<16;i+=2)pattern[2][i]=true;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -145,6 +147,50 @@ function scheduleStep(g,p,m,j,t,s,live=false){
   if(m[j]>=0)noteVoice(g,m[j],t,s,60/s.bpm/4*.86,live);
   if(s.vinyl>0){const noiseLevel=.018*s.vinyl;noiseHit(g,t,60/s.bpm/4*.84,'bandpass',1800,noiseLevel,(j%8)*.065,live);if(j%4===1)noiseHit(g,t+.022,.018,'highpass',2700,noiseLevel*1.8,.3,live);}
 }
+function updateCollectionLabel(){
+  $('collectionTrack').value=activeCollection?.id||'';
+  $('coverExport').disabled=!activeCollection;
+  $('releaseDesk').href=activeCollection?'../records/?collectionTrack='+encodeURIComponent(activeCollection.id):'../records/';
+  $('collectionInfo').textContent=activeCollection?'Working title: '+activeCollection.title+' · '+activeCollection.description+' · Editable, not released.':'Choose an editable original starter groove. Save your current project first.';
+}
+function loadCollection(){
+  const t=collectionTrack($('collectionTrack').value);if(!t)return;
+  if(!confirm('Replace the current drum and melody patterns? Save your current project first.'))return;
+  stop();t.pattern.forEach((row,i)=>row.forEach((value,j)=>pattern[i][j]=value));t.melody.forEach((value,j)=>melody[j]=value);
+  for(const id of ['bpm','kit','preset','octave'])$(id).value=String(t[id]);
+  for(const id of ['reverb','flanger','delay','vinyl','pan'])$(id).value=String(Math.round(t[id]*100));
+  activeCollection=t;effects();render();renderMelody();updateCollectionLabel();$('status').textContent='Loaded working groove · '+t.title;
+}
+function exportCollectionCover(){
+  const t=activeCollection;if(!t)return;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1400;
+  const g=canvas.getContext('2d');if(!g)return;
+  const [bg,a,b,d]=t.colors;
+  g.fillStyle=bg;g.fillRect(0,0,1400,1400);
+  g.strokeStyle=d;g.lineWidth=8;g.strokeRect(48,48,1304,1304);
+  // Original geometric artwork template, not a location image or final approved logo.
+  g.save();g.translate(700,622);
+  g.fillStyle=a;g.beginPath();g.arc(0,0,310,0,Math.PI*2);g.fill();
+  g.strokeStyle=b;g.lineWidth=15;g.beginPath();g.moveTo(-260,-275);g.lineTo(-260,260);g.lineTo(330,260);g.closePath();g.stroke();
+  g.fillStyle=bg;g.beginPath();g.arc(135,-105,36,0,Math.PI*2);g.fill();
+  g.fillStyle=d;g.beginPath();g.moveTo(-220,185);g.lineTo(240,-190);g.lineTo(260,-164);g.lineTo(-198,212);g.closePath();g.fill();
+  g.restore();
+  // Deterministic print-grain dots, with no external imagery.
+  let seed=7123;g.fillStyle='#00000025';
+  for(let i=0;i<5200;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed%1400;seed=(Math.imul(seed,1664525)+1013904223)>>>0;g.fillRect(x,seed%1400,2,2);}
+  g.textAlign='center';g.fillStyle=d;g.font='bold 42px system-ui';g.fillText('NORTHLEFTCHEF',700,132);
+  g.fillStyle=b;g.font='bold 34px system-ui';g.fillText('ACID LOFI · COLLECTION 001',700,194);
+  g.fillStyle='#fff4fb';g.font='bold 74px system-ui';g.fillText(t.title,700,1100,1240);
+  g.fillStyle=a;g.font='34px system-ui';g.fillText('NORTHWEST FLAVORS',700,1190);
+  canvas.toBlob(blob=>{if(blob)downloadBlob(blob,t.id+'-cover.png');else $('status').textContent='Cover export unavailable.';},'image/png');
+}
+function mountCollection(){
+  const select=$('collectionTrack'),empty=document.createElement('option');empty.value='';empty.textContent='Select a groove';select.append(empty);
+  for(const t of collection){const option=document.createElement('option');option.value=t.id;option.textContent=t.title+' · '+t.bpm+' BPM';select.append(option);}
+  select.onchange=()=>{$('collectionInfo').textContent=collectionTrack(select.value)?.description||'Choose a working composition.';};
+  $('loadCollection').onclick=loadCollection;$('coverExport').onclick=exportCollectionCover;
+  const requested=collectionTrack(new URLSearchParams(location.search).get('collectionTrack'));if(requested){select.value=requested.id;$('collectionInfo').textContent='Suggested groove: '+requested.title+'. Select Load groove to begin.';}
+}
 function renderMelody(){
   const root=$('melody');root.replaceChildren();
   melody.forEach((value,j)=>{
@@ -170,11 +216,12 @@ async function exportWav(){
   if(!Offline){$('status').textContent='WAV export is unavailable in this browser.';return;}
   exporting=true;$('export').disabled=true;
   try{
+    const collectionId=activeCollection?.id||'nlc-acid-lofi';
     const s=settings(),p=pattern.map(row=>row.slice()),m=melody.slice(),bars=clamp(Number($('bars').value)||8,4,16),step=60/s.bpm/4,rate=44100;
     const offline=new Offline(2,Math.ceil((bars*16*step+2)*rate),rate),g=makeGraph(offline,s);
     for(let j=0;j<bars*16;j++)scheduleStep(g,p,m,j%16,j*step+.015,s);
     $('status').textContent='Rendering original audio…';
-    const audio=await offline.startRendering();downloadBlob(wavBlob(audio),'nlc-acid-lofi-'+s.bpm+'bpm-'+bars+'bars.wav');
+    const audio=await offline.startRendering();downloadBlob(wavBlob(audio),collectionId+'-'+s.bpm+'bpm-'+bars+'bars.wav');
     $('status').textContent='WAV created · '+bars+' bars + effects tail';
   }catch(e){$('status').textContent='WAV export failed: '+e.message;}
   finally{exporting=false;$('export').disabled=false;}
@@ -205,7 +252,7 @@ async function play(){
     $('stop').classList.remove('active');$('play').classList.add('active');timer=setInterval(tick,25);tick();$('status').textContent='Playing · '+settings().bpm+' BPM';
   }catch(e){$('status').textContent='Audio unavailable: '+e.message;}
 }
-function view(which){const drums=which==='drums';$('drumPanel').hidden=!drums;$('synthPanel').hidden=drums;$('showDrums').setAttribute('aria-pressed',String(drums));$('showSynth').setAttribute('aria-pressed',String(!drums));$('mode').value=which;for(const n of [...held.keys()])endNote(n);$('status').textContent=drums?'Drum machine ready':'Synthesizer ready'}$('showDrums').onclick=()=>view('drums');$('showSynth').onclick=()=>view('synth');$('mode').onchange=()=>view($('mode').value);view('drums');$('play').onclick=play;$('stop').onclick=stop;$('bpm').onchange=()=>{if(timer){stop();play()}};$('clear').onclick=()=>{pattern.forEach(r=>r.fill(false));render()};$('remix').onclick=()=>{pattern.forEach((r,i)=>r.forEach((_,j)=>r[j]=Math.random()<(i===2?.42:.18)));render()};['reverb','flanger','pan','delay','vinyl'].forEach(id=>$(id).oninput=effects);renderMelody();$('clearMelody').onclick=()=>{melody.fill(-1);renderMelody();};$('export').onclick=exportWav;document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>$(b.dataset.min).classList.toggle('min'));document.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>$(b.dataset.max).classList.toggle('max'));$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();$('save').onclick=()=>{downloadBlob(new Blob([JSON.stringify({version:2,pattern,melody,...settings()},null,2)],{type:'application/json'}),'nlc-project.json');};
+function view(which){const drums=which==='drums';$('drumPanel').hidden=!drums;$('synthPanel').hidden=drums;$('showDrums').setAttribute('aria-pressed',String(drums));$('showSynth').setAttribute('aria-pressed',String(!drums));$('mode').value=which;for(const n of [...held.keys()])endNote(n);$('status').textContent=drums?'Drum machine ready':'Synthesizer ready'}$('showDrums').onclick=()=>view('drums');$('showSynth').onclick=()=>view('synth');$('mode').onchange=()=>view($('mode').value);view('drums');$('play').onclick=play;$('stop').onclick=stop;$('bpm').onchange=()=>{if(timer){stop();play()}};$('clear').onclick=()=>{pattern.forEach(r=>r.fill(false));render()};$('remix').onclick=()=>{pattern.forEach((r,i)=>r.forEach((_,j)=>r[j]=Math.random()<(i===2?.42:.18)));render()};['reverb','flanger','pan','delay','vinyl'].forEach(id=>$(id).oninput=effects);renderMelody();mountCollection();$('clearMelody').onclick=()=>{melody.fill(-1);renderMelody();};$('export').onclick=exportWav;document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>$(b.dataset.min).classList.toggle('min'));document.querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>$(b.dataset.max).classList.toggle('max'));$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();$('save').onclick=()=>{downloadBlob(new Blob([JSON.stringify({version:3,pattern,melody,collectionId:activeCollection?.id||null,...settings()},null,2)],{type:'application/json'}),(activeCollection?.id||'nlc-project')+'.json');};
 $('load').onclick=()=>{
   const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
   input.onchange=async()=>{try{
@@ -217,7 +264,7 @@ $('load').onclick=()=>{
     $('bpm').value=clamp(Number(d.bpm)||82,45,180);
     for(const [id,fallback] of [['kit','dust'],['preset','organ'],['octave','4']]){$(id).value=Array.from($(id).options).some(o=>o.value===String(d[id]))?String(d[id]):fallback;}
     for(const [id,fallback] of [['reverb',32],['flanger',35],['delay',22],['vinyl',15],['pan',0]]){$(id).value=Number.isFinite(d[id])?clamp(d[id]*100,id==='pan'?-100:0,100):fallback;}
-    effects();render();renderMelody();$('status').textContent='Project loaded';
+    activeCollection=collectionTrack(d.collectionId);updateCollectionLabel();effects();render();renderMelody();$('status').textContent='Project loaded';
   }catch(e){$('status').textContent='Could not load project: '+e.message;}};input.click();
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
