@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NorthLeftChef • Virtual Café 001</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NorthLeftChef • Acid Lofi</title><meta name="description" content="NorthLeftChef — independent music label and virtual music studio in Portland's Soul District."><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M23%2027%20L23%2073%20L71%2073%20Z%22%20fill%3D%22none%22%20stroke%3D%22%238500ff%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2249.5%22%20cy%3D%2253%22%20r%3D%2219.5%22%20fill%3D%22%23ff9000%22%2F%3E%3Ccircle%20cx%3D%2260.5%22%20cy%3D%2245.5%22%20r%3D%223.2%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M50%209%20L65%2031%20L35%2031%20Z%22%20fill%3D%22%23ff1493%22%2F%3E%3C%2Fsvg%3E"><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font:600 16px system-ui,sans-serif}canvas{display:block}button,a{font:inherit}button{cursor:pointer;border:2px solid #1bfd9c;border-radius:24px;background:#06170f;color:white;padding:12px 18px;min-height:52px}button:active{background:#1bfd9c;color:#000}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;pointer-events:none}#hud>*{pointer-events:auto}#brand{background:#000d;border:1px solid #1bfd9c;border-radius:18px;padding:12px 16px;color:#1bfd9c;font-size:19px}#tools{display:flex;flex-wrap:wrap;justify-content:end;gap:7px}#tools button{padding:8px 12px;min-height:44px;background:#000d}#hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000e;border:1px solid #1bfd9c;border-radius:18px;padding:10px 16px;text-align:center;max-width:92vw}#crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;pointer-events:none;color:#1bfd9c}#panel{display:none;position:fixed;inset:auto 12px 80px 12px;margin:auto;max-width:480px;background:#050b09f5;border:2px solid #1bfd9c;border-radius:24px;padding:20px;box-shadow:0 0 50px #1bfd9c44}#panel h2{margin:0 0 10px}#panel p{line-height:1.45}#panel .row{display:flex;flex-wrap:wrap;gap:10px}#panel a{display:inline-block;border:2px solid #1bfd9c;border-radius:20px;padding:12px 16px;color:white;text-decoration:none;background:#063321}#panel input{max-width:100%}#mobile{position:fixed;bottom:90px;left:12px;display:none;grid-template-columns:repeat(3,60px);gap:5px}#mobile button{border-radius:18px;min-height:56px;padding:0}#mobile .blank{visibility:hidden}#message{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:#000e;border-radius:16px;padding:8px 15px;display:none;text-align:center}@media(pointer:coarse){#mobile{display:grid}#hint{font-size:13px;bottom:10px}#brand{font-size:15px;padding:9px}#tools button{font-size:13px}#panel{bottom:170px}}
 
 /* NLC_CONSOLE_001 */
@@ -595,16 +595,21 @@ INTERACT
 import * as THREE from './vendor/three.module.js';
 import { arrivalDoor, crossedParkingDoor, FRONT_LIMIT, parkingDoorAt, parkingDoors, parkingUrl } from './hq1-doorway.mjs';
 import { addInteriorFinish, buildGenevaStorefront } from './geneva-knauls.mjs';
-const scene=new THREE.Scene();scene.background=new THREE.Color('#a8b9c2');scene.fog=new THREE.Fog('#a8b9c2',36,68);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#100919');scene.fog=new THREE.Fog('#100919',36,68);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.position.set(-7,1.65,3);camera.rotation.order='YXZ';
 const entryDoor=arrivalDoor(location.search);
 if(entryDoor)camera.position.set(entryDoor.x,1.65,5.8);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;document.body.prepend(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});const nlcMobile=matchMedia('(pointer: coarse)');function nlcRenderRatio(){return Math.min(devicePixelRatio||1,nlcMobile.matches?1.5:2);}renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.prepend(renderer.domElement);
 const nlcHemisphere=new THREE.HemisphereLight(0xf7e5ce,0x655b4d,1.36);
 scene.add(nlcHemisphere);
 const nlcAmbient=new THREE.AmbientLight(0xeedacd,.56);
 scene.add(nlcAmbient);
-function light(x,y,z,color,intensity,dist){const l=new THREE.PointLight(color,intensity,dist);l.position.set(x,y,z);scene.add(l)}light(-4,3,1,0xffc88a,25,13);light(5,3,-2,0x1bfd9c,18,11);light(2,3,-12,0xbb40ff,26,12);light(-4,3,-15,0x3399ff,20,12);
+const nlcRoomLights=[];
+function light(x,y,z,color,intensity,dist){const l=new THREE.PointLight(color,intensity,dist);l.position.set(x,y,z);scene.add(l);nlcRoomLights.push({light:l,day:intensity,color});}
+light(-8,3.4,-2,0xffc88a,25,13);
+light(7,3.4,-2,0x1bfd9c,18,11);
+light(11,3.4,3,0xbb40ff,26,12);
+light(-12,3.4,3,0x3399ff,20,12);
 function mat(color,emissive='#000000',strength=0){return new THREE.MeshStandardMaterial({color,roughness:.7,emissive,emissiveIntensity:strength,side:THREE.DoubleSide})}
 const wood=mat('#88654a'),dark=mat('#343b36'),black=mat('#050608'),green=mat('#123a2c','#1bfd9c',.4),pink=mat('#422044','#e62aff',.6),white=mat('#d9d9d0'),floor=mat('#65574a');
 function box(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o}
@@ -680,12 +685,7 @@ box(-4.8,.8,-2.4,3.5,1.5,1.2,wood);box(-4.8,1.58,-2.4,3.7,.15,1.35,white);box(-5
 for(const [x,z] of [[-3,3],[2.8,3],[3,-2],[-2,-4]]){cylinder(x,.72,z,.85,.12,wood);cylinder(x,.35,z,.12,.7,dark);for(const [dx,dz] of [[-1.2,0],[1.2,0],[0,1.2]]){box(x+dx,.45,z+dz,.65,.13,.65,green);box(x+dx,.22,z+dz,.12,.5,.12,black)}}
 // plants
 for(const [x,z] of [[-6,6],[6,6],[-6,-5]]){cylinder(x,.36,z,.38,.72,wood);cylinder(x,1.05,z,.55,.9,green)}
-// studio stage, equipment desk, screen, beat machine, DJ decks
-box(0,.25,-16,10,.5,5,black);box(0,.95,-17.5,7.8,.22,1.5,wood);box(0,1.6,-18.1,2.8,1.3,.16,green);label('NLC STUDIO',0,2.9,-21.8,'#1bfd9c',90);
-box(-2.7,1.13,-17.1,1.4,.12,.7,pink);box(2.7,1.13,-17.1,1.4,.12,.7,green);box(0,1.1,-16.7,1.1,.12,.7,dark);
-for(const [x,z,txt,col] of [[-5.7,-10,'COSMIC 1969','#ff5ce8'],[5.7,-12,'BLACKLIGHT','#4de4ff'],[-5.7,-18,'MAKE NOISE','#a4ff4d']]){const p=box(x,2.4,z,.07,2.3,2.6,mat(col,col,.65));label(txt,x+(x<0?.08:-.08),2.5,z,col,40,x<0?Math.PI/2:-Math.PI/2)}
-for(const [x,z] of [[-4,-15],[4,-15]]){box(x,1.6,z,.9,2.1,.75,black);cylinder(x,2.1,z,.3,.12,pink);cylinder(x,1.4,z,.2,.12,green)}
-
+// Legacy studio props replaced by dedicated equipment stations below.
 
 // Restore normal scene behavior
 scene.add=nlcSceneAdd;
@@ -745,7 +745,7 @@ function updateDJScreen(time){
 
     g.fillStyle='#ff62d9';
     g.font='bold 42px system-ui';
-    g.fillText('VIRTUAL DJ STAGE',w/2,175);
+    g.fillText('ACID LOFI • NORTHWEST FLAVORS',w/2,175);
 
     for(let i=0;i<48;i++){
         const height=25+Math.abs(Math.sin(time*2+i*.42))*170;
@@ -755,24 +755,94 @@ function updateDJScreen(time){
 
     g.fillStyle='#aaaaaa';
     g.font='24px system-ui';
-    g.fillText('LIVE BROADCASTING — COMING SOON',w/2,h-20);
+    g.fillText('NLC RADIO — PUBLIC BROADCAST PLANNED',w/2,h-20);
 
     djTexture.needsUpdate=true;
 }
 
+// NLC ACID LOFI 001 — removable interior art and fluorescent fixtures.
+// Visual approximation of founder's provisional ringless geometric mark.
+// All additions are wall/ceiling mounted; no entrances or movement logic changed.
+const nlcPalette={purple:'#8500ff',pink:'#ff1493',orange:'#ff9000',green:'#1bfd9c'};
+function nlcGraphic(kind){
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+  const g=canvas.getContext('2d'),p=nlcPalette;
+  g.fillStyle='#09060e';g.fillRect(0,0,512,512);
+  function tri(x1,y1,x2,y2,x3,y3,color,stroke=false){
+    g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x3,y3);g.closePath();
+    if(stroke){g.strokeStyle=color;g.lineWidth=13;g.lineJoin='round';g.stroke();}
+    else{g.fillStyle=color;g.fill();}
+  }
+  function disc(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();}
+  if(kind==='logo'){
+    tri(119,139,119,378,359,378,p.purple,true);
+    tri(256,46,332,160,180,160,p.pink);
+    disc(253,272,100,p.orange);disc(308,233,16,'#000');
+  }else if(kind==='northwest'){
+    disc(374,125,54,p.pink);
+    tri(35,362,188,112,343,362,p.purple);
+    tri(188,112,146,181,213,150,'#f1e7ff');
+    tri(195,362,339,170,488,362,p.green);
+    g.strokeStyle=p.pink;g.lineWidth=4;
+    for(let i=0;i<5;i++){g.beginPath();g.moveTo(60+i*20,390+i*9);g.lineTo(452-i*20,390+i*9);g.stroke();}
+  }else if(kind==='sound'){
+    disc(256,231,145,p.purple);disc(256,231,115,'#09060e');disc(256,231,47,p.orange);disc(256,231,10,'#09060e');
+    g.strokeStyle=p.green;g.lineWidth=4;
+    for(let i=0;i<3;i++){g.beginPath();g.arc(256,231,66+i*15,.2,5.3);g.stroke();}
+    for(let i=0;i<18;i++){g.fillStyle=i%2?p.pink:p.green;const h=12+Math.abs(Math.sin(i*1.17))*43;g.fillRect(74+i*20,429-h,9,h);}
+  }
+  if(kind!=='logo'){
+    g.strokeStyle=p.purple;g.lineWidth=6;g.strokeRect(14,14,484,484);
+    g.font='bold 27px system-ui';g.textAlign='center';g.fillStyle=p.green;g.fillText(kind==='northwest'?'NORTHWEST FLAVORS':'ACID LOFI',256,63);
+    g.font='bold 19px system-ui';g.fillStyle=p.orange;g.fillText('NORTHLEFTCHEF',256,478);
+  }
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  return texture;
+}
+function nlcPoster(kind,x,y,z,rot,w,h){
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:nlcGraphic(kind),toneMapped:false}));
+  mesh.position.set(x,y,z);mesh.rotation.y=rot;scene.add(mesh);
+}
+nlcPoster('logo',14.84,2.36,2.1,-Math.PI/2,2.7,2.7);
+nlcPoster('northwest',-14.84,2.25,-2.8,Math.PI/2,2.3,2.3);
+nlcPoster('sound',-14.84,2.25,2.1,Math.PI/2,2.3,2.3);
+nlcPoster('sound',14.84,2.25,-3.1,-Math.PI/2,2.3,2.3);
+const nlcFluorescents=[];
+function uvStrip(x,y,z,w,h,d,color){
+  const material=new THREE.MeshBasicMaterial({color,toneMapped:false});
+  const mesh=box(x,y,z,w,h,d,material);nlcFluorescents.push(mesh);
+}
+for(const x of [-14.72,14.72]){
+  uvStrip(x,3.71,0,.055,.045,12.6,nlcPalette.purple);
+  uvStrip(x,.16,0,.045,.035,12.6,nlcPalette.green);
+}
+for(const x of [-7.5,7.5]){
+  uvStrip(x,3.71,-6.66,13.5,.045,.055,nlcPalette.pink);
+}
+const nlcExteriorLights=scene.children.filter(o=>o.isDirectionalLight).map(light=>({light,day:light.intensity}));
+const nlcUVColors=[0x8a20ff,0x5610ff,0xd625ff,0x3722c9];
 // Lighting presets
 const lightModes=[
     {name:'DAY',ambient:1.3,hemisphere:2.2},
     {name:'EVENING',ambient:.45,hemisphere:1.1},
-    {name:'LATE NIGHT',ambient:.15,hemisphere:.45}
+    {name:'LATE NIGHT',ambient:.15,hemisphere:.45},
+    {name:'BLACKLIGHT',ambient:.035,hemisphere:.12}
 ];
 
-let lightMode=1;
+let lightMode=3;
 
 function setNLCLighting(){
     const mode=lightModes[lightMode];
     nlcAmbient.intensity=mode.ambient;
     nlcHemisphere.intensity=mode.hemisphere;
+    const uv=mode.name==='BLACKLIGHT';
+    nlcAmbient.color.set(uv?0x7043b4:0xeedacd);
+    nlcHemisphere.color.set(uv?0x663aab:0xf7e5ce);
+    scene.background.set(uv?'#100919':'#a8b9c2');scene.fog.color.copy(scene.background);
+    nlcExteriorLights.forEach(({light,day})=>{light.intensity=uv?.045:day;});
+    nlcRoomLights.forEach(({light,day,color},i)=>{light.color.set(uv?nlcUVColors[i]:color);light.intensity=uv?5:day;});
+    amber.emissiveIntensity=uv?0:1.2;
+    nlcFluorescents.forEach(mesh=>{mesh.visible=uv;});
     document.getElementById('nlcLights').textContent='💡 '+mode.name;
 }
 
@@ -784,6 +854,11 @@ lightButton.onclick=()=>{
 };
 
 document.getElementById('tools').appendChild(lightButton);
+const recordsButton=document.createElement('button');
+recordsButton.type='button';recordsButton.textContent='Records';recordsButton.setAttribute('aria-label','Open NorthLeftChef Records listening room');
+recordsButton.onclick=()=>location.assign('./records/');
+document.getElementById('tools').appendChild(recordsButton);
+const besutoButton=document.createElement('button');besutoButton.type='button';besutoButton.textContent='NNB';besutoButton.setAttribute('aria-label','Visit No Name Besuto');besutoButton.onclick=()=>{if(confirm('Leave NorthLeftChef and visit No Name Besuto?'))location.assign('https://nonamebesuto.com/');};document.getElementById('tools').appendChild(besutoButton);
 setNLCLighting();
 
 
@@ -799,7 +874,7 @@ function target(obj,name,info,action){
 target(
     box(-10,1.3,-2.2,1.8,.8,.7,green),
     'Café Counter',
-    'Welcome to NorthLeftChef! Virtual café service is coming soon.'
+    'NorthLeftChef — independent music label. Café service is planned for a later phase.'
 );
 
 // Café radio
@@ -810,35 +885,128 @@ target(
     'radio'
 );
 
-// Music studio equipment
-target(
-    box(7.5,1.6,-4.5,2.6,1.2,.3,pink),
-    'Studio Touchscreen',
-    'Launch the NorthLeftChef music studio.',
-    'studio'
-);
-
-target(
-    box(10.5,1.15,-2.2,2.1,.3,1.1,green),
-    'DJ Decks',
-    'Open the NorthLeftChef DJ booth.',
-    'dj'
-);
-
-target(
-    box(4.5,1.15,-2.2,2.1,.3,1.1,pink),
-    'Beat Machine',
-    'Open the touchscreen beat workstation.',
-    'studio'
-);
-
-// Equipment labels
-label('BEAT MACHINE',4.5,2.2,-2.2,'#ff62d9',45);
-label('DJ DECKS',10.5,2.2,-2.2,'#1bfd9c',45);
-label('STUDIO 007',7.5,2.7,-4.5,'#ffffff',45);
+// NLC RENOVATION 002 — purpose-built blacklight studio hardware.
+const nlcCase=mat('#17121f'),nlcMetal=mat('#35313e'),nlcRubber=mat('#08080c');
+const nlcKey=mat('#e6e0ef','#b9a1e9',.18);
+const nlcNeon={};
+for(const [key,color] of Object.entries(nlcPalette)){
+  nlcNeon[key]=new THREE.MeshBasicMaterial({color,toneMapped:false});
+}
+const nlcEquipmentObstacles=[];
+function nlcDesk(x,z,w,d){
+  box(x,1.01,z,w,.13,d,nlcCase);
+  box(x,1.075,z+d/2-.035,w,.028,.065,nlcNeon.purple);
+  for(const dx of [-w/2+.18,w/2-.18]){
+    for(const dz of [-d/2+.13,d/2-.13])box(x+dx,.49,z+dz,.095,.98,.095,nlcMetal);
+    box(x+dx,.24,z,.10,.07,d-.15,nlcMetal);
+  }
+  nlcEquipmentObstacles.push({x,z,w,d});
+}
+function nlcBadge(x,y,z,w=.22){
+  const badge=new THREE.Mesh(new THREE.PlaneGeometry(w,w),new THREE.MeshBasicMaterial({map:nlcLogoTexture,toneMapped:false}));
+  badge.position.set(x,y,z);scene.add(badge);
+}
+const nlcLogoTexture=nlcGraphic('logo');
+function nlcProxy(x,y,z,w,h,d,name,info,action){
+  const proxy=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  proxy.position.set(x,y,z);scene.add(proxy);target(proxy,name,info,action);
+}
+function nlcFaceDisc(x,y,z,r,depth,material){
+  const mesh=cylinder(x,y,z,r,depth,material);mesh.rotation.x=Math.PI/2;return mesh;
+}
+function nlcSpeaker(x,z){
+  box(x,1.62,z,.63,1.03,.55,nlcCase);
+  box(x,1.62,z+.286,.55,.94,.025,nlcRubber);
+  nlcFaceDisc(x,1.40,z+.31,.21,.03,nlcNeon.purple);
+  nlcFaceDisc(x,1.40,z+.335,.176,.04,nlcMetal);
+  nlcFaceDisc(x,1.40,z+.36,.065,.035,nlcRubber);
+  nlcFaceDisc(x,1.92,z+.31,.093,.035,nlcNeon.orange);
+  nlcFaceDisc(x,1.92,z+.34,.064,.035,nlcRubber);
+  box(x,1.13,z+.31,.06,.035,.025,nlcNeon.green);
+}
+// Beat machine: 4x4 fluorescent pads, knobs and display.
+nlcDesk(4.5,-2.65,3.2,1.55);
+box(4.5,1.17,-2.60,2.14,.19,1.08,nlcCase);
+box(4.5,1.22,-2.055,2.10,.045,.025,nlcNeon.purple);
+for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+  const color=['purple','pink','green','orange'][row];
+  box(3.88+col*.26,1.29,-2.92+row*.22,.215,.055,.18,nlcNeon[color]);
+}
+box(5.23,1.28,-2.91,.48,.03,.25,nlcNeon.green);
+box(5.23,1.30,-2.91,.41,.012,.18,nlcRubber);
+for(let i=0;i<3;i++){
+  cylinder(4.94+i*.25,1.32,-2.53,.081,.10,nlcMetal);
+  box(4.94+i*.25,1.375,-2.55,.025,.01,.05,nlcNeon.orange);
+}
+nlcBadge(5.23,1.18,-2.047,.15);
+nlcProxy(4.5,1.27,-2.60,2.18,.44,1.13,'Beat Machine','Open Studio 007 to compose beats.','studio');
+// DJ station: dual turntables, tonearms and central mixer.
+nlcDesk(10.5,-2.65,3.9,1.55);
+box(10.5,1.17,-2.65,3.46,.20,1.14,nlcCase);
+for(const x of [9.40,11.60]){
+  cylinder(x,1.30,-2.66,.47,.07,nlcNeon.purple);
+  cylinder(x,1.35,-2.66,.425,.05,nlcRubber);
+  for(const radius of [.17,.27,.36]){
+    const ring=new THREE.Mesh(new THREE.RingGeometry(radius-.005,radius,48),new THREE.MeshBasicMaterial({color:'#3e2859',side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;ring.position.set(x,1.379,-2.66);scene.add(ring);
+  }
+  cylinder(x,1.39,-2.66,.105,.025,nlcNeon.orange);
+  cylinder(x,1.41,-2.66,.025,.02,nlcMetal);
+  cylinder(x+.49,1.33,-3.01,.075,.10,nlcMetal);
+  const arm=box(x+.37,1.40,-2.86,.042,.035,.36,nlcNeon.green);arm.rotation.y=-.52;
+  box(x+.29,1.39,-2.69,.09,.04,.11,nlcMetal);
+  box(x-.46,1.29,-2.20,.12,.035,.10,nlcNeon.pink);
+}
+for(let i=0;i<4;i++){
+  const x=10.14+i*.24;
+  cylinder(x,1.31,-2.98,.055,.07,nlcMetal);
+  box(x,1.29,-2.58,.032,.015,.33,nlcRubber);
+  box(x,1.32,-2.70+(i%3)*.09,.10,.04,.055,nlcNeon.green);
+}
+box(10.5,1.29,-2.19,.48,.015,.035,nlcRubber);
+box(10.5,1.32,-2.19,.075,.04,.12,nlcNeon.pink);
+nlcBadge(10.5,1.18,-2.064,.15);
+nlcProxy(10.5,1.27,-2.65,3.5,.44,1.19,'DJ Decks','Open Studio 008 to mix local music files.','dj');
+// Recording desk: monitor, MIDI keyboard and nearfield monitors.
+nlcDesk(7.5,-5.5,4.7,1.4);
+box(7.5,1.16,-5.77,.48,.12,.48,nlcMetal);
+box(7.5,1.45,-5.88,.10,.50,.10,nlcMetal);
+box(7.5,1.88,-5.91,1.78,.94,.13,nlcCase);
+const nlcMonitorArt=new THREE.Mesh(new THREE.PlaneGeometry(1.65,.81),new THREE.MeshBasicMaterial({map:nlcGraphic('sound'),toneMapped:false}));
+nlcMonitorArt.position.set(7.5,1.88,-5.835);scene.add(nlcMonitorArt);
+box(7.5,1.16,-5.08,1.9,.13,.62,nlcCase);
+for(let i=0;i<14;i++)box(6.65+i*.13,1.245,-4.99,.117,.055,.40,nlcKey);
+for(let i=0;i<13;i++)if([0,1,3,4,5].includes(i%7))box(6.715+i*.13,1.29,-5.15,.075,.07,.23,nlcRubber);
+nlcSpeaker(5.69,-5.70);nlcSpeaker(9.31,-5.70);
+nlcProxy(7.5,1.79,-5.85,1.9,1.05,.35,'Studio Touchscreen','Launch Studio 007.','studio');
+nlcProxy(7.5,1.24,-5.08,1.95,.28,.64,'MIDI Keyboard','Open Studio 007 synthesizer.','studio');
+label('BEAT MACHINE',4.5,2.17,-2.78,'#ff62d9',45);
+label('DJ DECKS',10.5,2.17,-2.78,'#1bfd9c',45);
+label('STUDIO 007',7.5,2.69,-5.82,'#ffffff',45);
+// Build 008 — record label listening kiosk. Kept against the café back wall.
+const recordsFrame=box(-11.2,2.18,-6.63,2.8,2.25,.20,nlcCase);
+const recordsCanvas=document.createElement('canvas');recordsCanvas.width=768;recordsCanvas.height=608;
+const rc=recordsCanvas.getContext('2d');rc.fillStyle='#100719';rc.fillRect(0,0,768,608);
+rc.strokeStyle=nlcPalette.purple;rc.lineWidth=9;rc.strokeRect(15,15,738,578);
+rc.fillStyle=nlcPalette.pink;rc.font='bold 43px system-ui';rc.textAlign='center';rc.fillText('NORTHLEFTCHEF',384,84);
+rc.fillStyle=nlcPalette.orange;rc.font='bold 71px system-ui';rc.fillText('RECORDS',384,157);
+rc.fillStyle='#07040c';rc.beginPath();rc.arc(384,329,137,0,Math.PI*2);rc.fill();
+rc.strokeStyle=nlcPalette.purple;rc.lineWidth=5;
+for(const radius of [75,100,129]){rc.beginPath();rc.arc(384,329,radius,0,Math.PI*2);rc.stroke();}
+rc.fillStyle=nlcPalette.orange;rc.beginPath();rc.arc(384,329,52,0,Math.PI*2);rc.fill();
+rc.fillStyle='#07040c';rc.beginPath();rc.arc(384,329,8,0,Math.PI*2);rc.fill();
+rc.fillStyle=nlcPalette.green;rc.font='bold 31px system-ui';rc.fillText('LISTENING ROOM',384,517);
+rc.fillStyle='#d9b2f7';rc.font='24px system-ui';rc.fillText('ORIGINAL RELEASES · ACID LOFI',384,561);
+const recordsTexture=new THREE.CanvasTexture(recordsCanvas);recordsTexture.colorSpace=THREE.SRGBColorSpace;
+const recordsDisplay=new THREE.Mesh(new THREE.PlaneGeometry(2.65,2.1),new THREE.MeshBasicMaterial({map:recordsTexture,toneMapped:false}));
+recordsDisplay.position.set(-11.2,2.18,-6.51);scene.add(recordsDisplay);
+nlcProxy(-11.2,2.18,-6.49,2.8,2.25,.21,'NorthLeftChef Records','Browse original music or prepare private release drafts.','records');
+function nlcDeskBlocked(x,z){
+  return nlcEquipmentObstacles.some(o=>Math.abs(x-o.x)<o.w/2+.24&&Math.abs(z-o.z)<o.d/2+.24);
+}
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
-function show(t){if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();}}
+function show(t){if(t.action==='records'){location.assign('./records/');return;}if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
 document.getElementById('close').onclick=()=>{panel.style.display='none';panelOpen=false};
 
 function nlcNearbyDoor(){
@@ -1158,7 +1326,7 @@ window.addEventListener('blur',()=>{
     nlcPad.buttons={};
 });
 
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const nlcInput=nlcReadControls(dt);camera.rotation.set(pitch,yaw,0,'YXZ');
+const clock=new THREE.Clock();let nlcLastDJFrame=-Infinity;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(document.hidden)return;const nlcInput=nlcReadControls(dt);camera.rotation.set(pitch,yaw,0,'YXZ');
 if (!Number.isFinite(camera.position.x) ||
     !Number.isFinite(camera.position.y) ||
     !Number.isFinite(camera.position.z)) {
@@ -1167,6 +1335,6 @@ if (!Number.isFinite(camera.position.x) ||
 const combinedForward=Math.max(-1,Math.min(1,fw+nlcInput.forward));
 const combinedSide=Math.max(-1,Math.min(1,side+nlcInput.side));let dx=(Math.sin(yaw)*-combinedForward+Math.cos(yaw)*combinedSide)*speed,dz=(-Math.cos(yaw)*combinedForward-Math.sin(yaw)*combinedSide)*speed;const nx=camera.position.x+dx,nz=camera.position.z+dz;const crossedDoor = crossedParkingDoor(camera.position.x,camera.position.z,nx,nz);
 if (crossedDoor) { location.assign(parkingUrl(crossedDoor.id)); return; }
-const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){camera.position.x=Math.max(-14.5,Math.min(14.5,nx));camera.position.z=Math.max(-6.5,Math.min(FRONT_LIMIT,nz))}}nlcUpdateInteract();updateDJScreen(performance.now()/1000);renderer.render(scene,camera);
-}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();const now=performance.now();if(now-nlcLastDJFrame>=100){nlcLastDJFrame=now;updateDJScreen(now/1000);}renderer.render(scene,camera);
+}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
