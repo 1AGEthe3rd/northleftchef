@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record crates · NorthLeftChef</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:900px;background:#101718;color:#fff5e5;padding:22px;font:16px/1.5 system-ui}
+nav,main{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+a,small{color:#aff5d3;font-weight:bold}
+h1{font-size:clamp(36px,7vw,66px);letter-spacing:-.045em;margin:28px 0 0}
+h2{line-height:1.15}
+article{flex:1 1 285px;padding:18px;border:1px solid #395054;border-radius:14px;background:#192527}
+p{color:#cedada}
+select,button{display:block;width:100%;font:inherit;border-radius:8px;padding:12px;background:#213234;border:1px solid #587271;color:white;margin:8px 0 22px}
+button{background:var(--ink);color:#101718;font-weight:bold;cursor:pointer}
+figure{margin:0;padding:6%;background:linear-gradient(125deg,var(--paper),var(--ink));border-radius:5px}
+figure:after{content:'';display:block;aspect-ratio:1;width:62%;margin:auto;border-radius:50%;background:radial-gradient(circle,#10161a 1%,var(--ink) 2% 23%,transparent 24%),repeating-radial-gradient(#101014 0 3px,#303039 4px 5px);box-shadow:4px 7px 14px #0007}
+</style>
+<nav><a href="./">← Venue</a><a href="./desk.html#portfolio">My pitches</a></nav>
+<h1></h1>
+<small></small>
+<p>Preview two bars with simple synth sounds. Load the editable pattern in Studio 007 for the full instruments.</p>
+<label>Match a music call (45–180 BPM)<select><option value="">Original tempo</option></select></label>
+<main></main>
+<p role="status"></p>
+<script type="module">
+import {bins,suggestedTempo,audition} from './crate.mjs';
+import {readCalls} from './calls.mjs';
+const $=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search);
+const bin=params.get('bin')==='studio'?'studio':'cafe';
+$('h1').textContent=bin==='studio'?'Studio crate':'Café crate';
+const other=bin==='studio'?'cafe':'studio';
+const hint=other==='studio'?'Look beside the studio speakers.':'Look beside the Records kiosk.';
+$('small').textContent=hint;
+try{
+  localStorage.setItem('nlc.crate.'+bin,'1');
+  $('small').textContent=localStorage.getItem('nlc.crate.'+other)?'2 / 2 crates found · Four grooves discovered':'1 / 2 crates found · '+hint;
+}catch{}
+const calls=readCalls(),select=$('select');
+for(const [id,c] of Object.entries(calls))if(+c.bpm>=45&&+c.bpm<=180||id==="rain"||id==="night")select.add(new Option(c.title+' · '+c.bpm+' BPM',id));
+if(Object.hasOwn(calls,params.get('call')))select.value=params.get('call');
+let ctx,active,timer;
+function stop(){
+  clearTimeout(timer);
+  if(active){active.sound.stop();active.button.textContent='Preview groove';active=null}
+}
+function draw(){
+  stop();
+  $('main').replaceChildren();
+  for(const track of bins[bin]){
+    const card=document.createElement('article');
+    card.style.setProperty('--ink',track.colors[1]);
+    card.style.setProperty('--paper',track.colors[0]);
+    card.innerHTML='<figure></figure><h2></h2><p></p><button>Preview groove</button><a>Open in Studio 007 →</a>';
+    const bpm=select.value?suggestedTempo(track.bpm,calls[select.value].bpm):track.bpm;
+    card.querySelector('h2').textContent=track.title;
+    card.querySelector('p').textContent=track.preset+' · '+track.bpm+' BPM'+(track.bpm!==bpm?' → '+bpm+' BPM':'');
+    const button=card.querySelector('button');
+    button.onclick=()=>{
+      const playing=active?.button===button;
+      stop();
+      if(playing)return;
+      try{
+        ctx??=new AudioContext();
+        ctx.resume().catch(()=>{stop();$('[role=status]').textContent='Enable audio and try again.'});
+        active={button,sound:audition(ctx,track,bpm)};
+        button.textContent='Stop preview';
+        timer=setTimeout(stop,active.sound.ms);
+      }catch{$('[role=status]').textContent='Audio unavailable in this browser.'}
+    };
+    const query=new URLSearchParams({collectionTrack:track.id,crate:bin});
+    if(select.value)query.set('call',select.value);
+    card.querySelector('a').href='./studio-007/?'+query;
+    $('main').append(card);
+  }
+}
+select.onchange=draw;
+window.addEventListener('pagehide',stop);
+draw();
+</script>
+</html>
