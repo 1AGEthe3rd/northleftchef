@@ -20,7 +20,7 @@ function render(){
 const id=$('#brief').value,c=briefs[id], root=$('#entries'), summary=$('#summary');
 document.querySelectorAll('audio').forEach(a=>a.pause());urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
 root.replaceChildren();summary.replaceChildren();$('#history').replaceChildren();
-for(const p of Object.values(state.placements)){const a=add($('#history'),'article');add(a,'strong',p.title+' — '+p.song+' / '+p.artist);add(a,'p',p.license+' · Artist $'+(p.artistCents/100).toFixed(2)+' · NLC $'+(p.feeCents/100).toFixed(2));add(a,'small','Practice selection only · '+new Date(p.date).toLocaleString())}
+for(const p of Object.values(state.placements)){const a=add($('#history'),'article');add(a,'strong',p.title+' — '+p.song+' / '+p.artist);add(a,'p',p.license+' · Artist $'+(p.artistCents/100).toFixed(2)+' · NLC $'+(p.feeCents/100).toFixed(2));add(a,'small','Practice selection only · '+new Date(p.date).toLocaleString());const exportButton=add(a,'button','Download practice summary');exportButton.onclick=()=>{const summary={notice:'SIMULATION ONLY — not a license, invoice, contract or payment confirmation',...p};const url=URL.createObjectURL(new Blob([JSON.stringify(summary,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='nlc-practice-placement.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}
 if(!c)return;
 const selected=state.placements[id];add(summary,'h2',c.title+' · '+c.client);add(summary,'p',c.brief);
 add(summary,'p',selected?'Practice winner: '+selected.song+' — '+selected.artist:'Awaiting selection');
@@ -38,11 +38,15 @@ const row=add(a,'div');row.className='row';const replay=add(row,'button','Listen
 const star=add(row,'button',r.short?'Undo shortlist':'Shortlist');star.disabled=!!selected;star.onclick=()=>{if(save(s=>{s.reviews[t.id]={...s.reviews[t.id],short:!r.short}}))render()};
 const label=add(a,'label','Local review notes');const notes=add(label,'textarea');notes.maxLength=2000;notes.value=r.notes||'';const note=add(a,'button','Save notes');note.onclick=()=>{if(save(s=>{s.reviews[t.id]={...s.reviews[t.id],notes:notes.value}}))$('#status').textContent='Notes saved locally.'};
 if(!selected){
-const l=add(a,'label','Practice license');const license=add(l,'select');for(const v of ['Nonexclusive · organic social · 90 days','Exclusive · terms require negotiation'])license.add(new Option(v));
+const l=add(a,'label','Practice usage');const license=add(l,'select');for(const v of ['Organic social','Paid advertising','Business premises','Creator content','Video game','Film and television'])license.add(new Option(v));
+const durationLabel=add(a,'label','Practice duration');const duration=add(durationLabel,'select');for(const v of ['30 days','90 days','1 year','Custom — negotiate'])duration.add(new Option(v));duration.value='90 days';
+const territoryLabel=add(a,'label','Practice territory');const territory=add(territoryLabel,'select');for(const v of ['United States','Worldwide','Custom — negotiate'])territory.add(new Option(v));
+const rightsLabel=add(a,'label','Practice exclusivity');const rights=add(rightsLabel,'select');for(const v of ['Nonexclusive','Exclusive — negotiate'])rights.add(new Option(v));
+add(a,'p','Draft terms only. No copyright transfer, clearance, signed agreement or permission to use music is created. Public performance and third-party rights may require separate clearance.');
 const f=add(a,'label','Practice NLC fee (%)');const fee=add(f,'input');fee.type='number';fee.min=0;fee.max=100;fee.step=1;fee.value=20;
 const quote=add(a,'p');const calc=()=>{const cents=Math.round(Number(c.budget)*100),rate=Number(fee.value);if(!fee.value||!fee.checkValidity()||!Number.isSafeInteger(cents)||cents<0)return null;const feeCents=Math.round(cents*rate/100);return {feeCents,artistCents:cents-feeCents,budgetCents:cents,rate}};
 const update=()=>{const q=calc();quote.textContent=q?'Artist $'+(q.artistCents/100).toFixed(2)+' · NLC $'+(q.feeCents/100).toFixed(2):'Enter a valid fee.'};fee.oninput=update;update();
-const choose=add(a,'button','Confirm practice winner');choose.onclick=()=>{const q=calc();if(!q||!confirm('Select this track for a simulated placement? No rights or money transfer.'))return;if(save(s=>{if(s.placements[id])throw Error('Already selected');s.placements[id]={...q,trackId:t.id,title:c.title,song:t.song,artist:t.artist,license:license.value,date:Date.now()}}))render()};
+const choose=add(a,'button','Confirm practice winner');choose.onclick=()=>{const q=calc();if(!q||!confirm('Select this track for a simulated placement? No rights or money transfer.'))return;if(save(s=>{if(s.placements[id])throw Error('Already selected');s.placements[id]={...q,trackId:t.id,title:c.title,song:t.song,artist:t.artist,license:[license.value,duration.value,territory.value,rights.value].join(' · '),terms:{usage:license.value,duration:duration.value,territory:territory.value,exclusivity:rights.value,practice:true},date:Date.now()}}))render()};
 }
 }
 }
