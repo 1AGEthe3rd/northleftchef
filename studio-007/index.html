@@ -902,4 +902,13 @@ $('load').onclick=()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMic(false);stop();}});
 window.addEventListener('pagehide',()=>{stopMic(false);stop();});
 const pressed=new Map();document.addEventListener('keydown',e=>{if(e.repeat||$('arranger').open||$('mixer').open||$('recording').open||$('vocalStudio').open||$('sampler').open||$('performance').open||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase(),mode=$('mode').value;if(e.code==='Space'){e.preventDefault();(timer||finishTimer)?stop():play();return}if((mode==='drums'||mode==='split')&&drumKeys.includes(k)){e.preventDefault();drum(drumKeys.indexOf(k));return}if(mode!=='drums'&&synthKeys.includes(k)){e.preventDefault();const n=synthKeys.indexOf(k);pressed.set(e.code,n);startNote(n)}});document.addEventListener('keyup',e=>{if(pressed.has(e.code)){endNote(pressed.get(e.code));pressed.delete(e.code)}});window.addEventListener('blur',()=>{for(const n of held.keys())endNote(n);pressed.clear()});
+</script><script>
+const musicCall=new URLSearchParams(location.search).get('call');
+if(['rain','night'].includes(musicCall)){
+  const link=document.getElementById('releaseDesk').cloneNode(false);
+  link.removeAttribute('id');
+  link.href='../calls.html?call='+musicCall;
+  link.textContent='Back to brief';
+  document.getElementById('releaseDesk').before(link);
+}
 </script></body></html>

@@ -592,6 +592,7 @@ INTERACT
 </div>
 
 <audio id="player" loop></audio><script type="module">
+import {drawPoster} from './calls.mjs';
 import * as THREE from './vendor/three.module.js';
 import { arrivalDoor, crossedParkingDoor, FRONT_LIMIT, parkingDoorAt, parkingDoors, parkingUrl } from './hq1-doorway.mjs';
 import { addInteriorFinish, buildGenevaStorefront } from './geneva-knauls.mjs';
@@ -866,6 +867,21 @@ setNLCLighting();
 
 // NLC_BUILD_003_2 — Corrected interactive equipment
 const targets=[];
+function hangCall(id,x,z,angle){
+    const canvas=document.createElement('canvas');
+    drawPoster(canvas,id);
+    const map=new THREE.CanvasTexture(canvas);
+    map.colorSpace=THREE.SRGBColorSpace;
+    const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.65,2.2),
+        new THREE.MeshBasicMaterial({map,toneMapped:false}));
+    poster.position.set(x,2.16,z);
+    poster.rotation.y=angle;
+    scene.add(poster);
+    target(poster,id,'','call');
+}
+hangCall('rain',-.23,3.3,-Math.PI/2);
+hangCall('night',14.76,-.55,-Math.PI/2);
+
 
 function target(obj,name,info,action){
     obj.userData={name,info,action};
@@ -1008,7 +1024,9 @@ function nlcDeskBlocked(x,z){
 }
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
-function show(t){if(t.action==='records'){location.assign('./records/');return;}if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
+function show(t){
+    if(t.action==='call'){location.assign('./calls.html?call='+t.name);return;}
+    if(t.action==='records'){location.assign('./records/');return;}if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
 document.getElementById('close').onclick=()=>{panel.style.display='none';panelOpen=false};
 
 function nlcNearbyDoor(){
@@ -1037,7 +1055,8 @@ function nlcContext(){
     const t=nlcFacingTarget();
     if(t){
         return {
-            label:t.action==='studio'?'🎹 MAKE BEATS':
+            label:t.action==='call'?'OPEN MUSIC BRIEF':
+                  t.action==='studio'?'🎹 MAKE BEATS':
                   t.action==='dj'?'🎧 USE DJ DECKS':
                   t.action==='radio'?'🎵 USE RADIO':
                   '☕ CAFÉ COUNTER',

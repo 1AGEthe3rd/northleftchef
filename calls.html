@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music calls · NorthLeftChef</title>
+<style>
+*{box-sizing:border-box}
+body{background:#111516;color:#f9f6ee;margin:0 auto;padding:24px;max-width:940px;font:16px/1.5 system-ui}
+nav,section{display:flex;justify-content:space-between;align-items:center;gap:16px}
+main{display:grid;grid-template-columns:35% 1fr;gap:36px;margin-top:32px}
+canvas,audio,input{width:100%;display:block}
+canvas{transform:rotate(-2deg)}
+a,small,strong{color:var(--accent);font-weight:700}
+h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.05em;line-height:1;margin:10px 0}
+section{border-block:1px solid #465053;padding:14px 0}
+button,input{font:inherit;padding:10px;border:1px solid #536062;background:#22292b;color:white;border-radius:8px;margin:6px 0}
+button{background:var(--accent);color:#121616;font-weight:bold;cursor:pointer;width:100%}
+button:disabled{opacity:.45}
+p{color:#d2d9da}
+@media(max-width:660px){main{display:block;margin-top:22px}canvas{float:right;width:26%;margin:0 0 10px 14px}section{font-size:14px}nav{font-size:14px}}
+</style>
+<nav><a href="./">← NorthLeftChef</a><span id="progress"></span></nav>
+<main>
+<canvas aria-label="Music call poster"></canvas>
+<article>
+<small>DEMO • NO LIVE JOB OR PAYMENT</small>
+<h1></h1>
+<strong id="spec"></strong>
+<p id="brief"></p>
+<section id="split"></section>
+<p>Example use • One organic social post for 90 days. Artist keeps ownership. No paid ads or exclusivity.</p>
+<a id="studio">Make a beat in Studio 007 ↗</a>
+<p>Export a WAV, then return here to try your cut. Your audio stays on this device.</p>
+<label>Choose your track<input type="file" accept="audio/*"></label>
+<audio controls></audio>
+<label>Start at (seconds)<input type="number" min="0" step="0.1" value="0"></label>
+<button disabled></button>
+<div role="status"></div>
+<a id="save" hidden>Download practice pitch (.txt)</a>
+</article></main>
+<script type="module">
+import {calls,drawPoster} from './calls.mjs';
+const $=s=>document.querySelector(s);
+const key=new URLSearchParams(location.search).get('call');
+const id=Object.hasOwn(calls,key)?key:'rain';
+const c=calls[id];
+drawPoster($('canvas'),id);
+document.body.style.setProperty('--accent',c.color);
+$('h1').textContent=c.title;
+$('#spec').textContent=c.client+' · '+c.seconds+' sec · '+c.bpm+' BPM';
+$('#brief').textContent=c.brief;
+$('#studio').href='./studio-007/?call='+id;
+const fee=c.budget*.2;
+$('#split').textContent='Client $'+c.budget+'   /   Artist $'+(c.budget-fee)+'   /   NLC $'+fee+' (20%)';
+try{
+  localStorage.setItem('nlc.found.'+id,'1');
+  $('#progress').textContent=Object.keys(calls).filter(k=>localStorage.getItem('nlc.found.'+k)).length+' / 2 posters found';
+}catch{}
+const audio=$('audio'),file=$('[type=file]'),start=$('[type=number]'),play=$('button'),save=$('#save');
+const status=$('[role=status]');
+let end=null;
+play.textContent='Preview '+c.seconds+' seconds';
+function check(){
+  end=null;
+  audio.pause();
+  save.hidden=true;
+  if(save.hasAttribute('href')) URL.revokeObjectURL(save.href);
+  const t=start.valueAsNumber;
+  const valid=Number.isFinite(audio.duration)&&t>=0&&t+c.seconds<=audio.duration+.001;
+  play.disabled=!valid;
+  status.textContent=valid?'Ready to preview.':'Choose a track and start time with at least '+c.seconds+' seconds remaining.';
+  if(!valid)return;
+  const pitch=['NLC practice pitch • no submission or rights granted',c.title,c.brief,
+    file.files[0].name,'Cue '+t+'s to '+(t+c.seconds)+'s',$('#split').textContent].join('\n');
+  save.download=id+'-pitch.txt';
+  save.href=URL.createObjectURL(new Blob([pitch],{type:'text/plain'}));
+  save.hidden=false;
+}
+file.onchange=()=>{
+  if(audio.src)URL.revokeObjectURL(audio.src);
+  audio.removeAttribute('src');
+  audio.load();
+  check();
+  if(file.files.length)audio.src=URL.createObjectURL(file.files[0]);
+};
+audio.onerror=()=>{check();status.textContent='Cannot play this file. Try WAV or MP3.'};
+audio.onloadedmetadata=start.oninput=check;
+play.onclick=async()=>{
+  audio.currentTime=start.valueAsNumber;
+  end=audio.currentTime+c.seconds;
+  try{await audio.play()}catch{status.textContent='Playback stopped. Try again.'}
+};
+audio.ontimeupdate=()=>{
+  if(end!==null&&audio.currentTime>=end){
+    audio.pause();
+    end=null;
+  }
+};
+</script>
+</html>
