@@ -299,8 +299,38 @@ window.addEventListener('pageshow',portfolio);
         else for(const [label,value] of rows){const line=add(stats,'div','');line.className='row';add(line,'span',label);add(line,'strong',String(value))}
         add(stats,'p','Practice milestones: '+(own.length?'First submission ✓':'First submission ○')+' · '+(briefs.size>=2?'Two opportunities ✓':'Two opportunities ○')+' · '+(won.length?'First selection ✓':'First selection ○'));
       }
-      picker.onchange=careerStats;
+      const profile=add(career,'article','');
+      const profileKey='nlc.artist.profiles.v1';
+      function showProfile(){
+        profile.replaceChildren();
+        if(!artists.length)return;
+        const name=picker.value;
+        add(profile,'h3',name+' · Artist profile');
+        add(profile,'small','Local, unverified profile — not a public account');
+        let saved={};
+        try{saved=JSON.parse(localStorage.getItem(profileKey)||'{}')}catch{add(profile,'p','Profile storage unavailable.');return}
+        const current=Object.hasOwn(saved,name)?saved[name]:{};
+        const fields={};
+        for(const [key,label,max] of [['genre','Music genre',80],['city','City or region',80],['bio','Artist biography',500],['handle','Optional 1AGE Page handle',64]]){
+          const l=add(profile,'label',label);
+          const input=add(l,key==='bio'?'textarea':'input','');
+          input.maxLength=max;input.value=current[key]||'';fields[key]=input;
+        }
+        const message=add(profile,'p','');message.setAttribute('role','status');
+        const saveProfile=add(profile,'button','Save local artist profile');
+        saveProfile.onclick=()=>{
+          try{
+            const latest=JSON.parse(localStorage.getItem(profileKey)||'{}');
+            const data=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value.trim()]));
+            if(data.handle&&!/^@?[a-zA-Z0-9_.-]{1,63}$/.test(data.handle)){message.textContent='Enter a handle, not a URL.';return}
+            localStorage.setItem(profileKey,JSON.stringify({...latest,[name]:data}));
+            message.textContent='Profile saved locally. No account linked.';
+          }catch{message.textContent='Unable to save profile.'}
+        };
+      }
+      picker.onchange=()=>{careerStats();showProfile()};
       careerStats();
+      showProfile();
       add(updates,'h3','Practice placement updates');
       add(updates,'p',winners.length+' selected tracks · 
     let bins=0;
