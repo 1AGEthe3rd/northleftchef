@@ -31,7 +31,7 @@ audio{width:100%}
 <section id="portfolio">
 <h2>Artist portfolio</h2><div id="progress"></div>
 <p>Review your cuts and shortlist tracks for each brief.</p>
-<div id="entries" aria-live="polite">Loading…</div>
+<div id="placementUpdates" aria-live="polite"></div><div id="entries" aria-live="polite">Loading…</div>
 </section>
 <section id="business">
 <h2>Business desk</h2><p><a href="./review.html">Open business review and practice placements →</a></p>
@@ -112,6 +112,125 @@ const urls=[];
 async function portfolio(){
   try{
     const all=await tracks('getAll');
+    let placements={};
+    const updates=$('#placementUpdates');
+    updates.replaceChildren();
+    try{
+      placements=JSON.parse(localStorage.getItem('nlc.business.review.v1')||'{}').placements||{};
+      const winners=Object.values(placements).filter(p=>all.some(t=>t.id===p.trackId));
+      add(updates,'h3','Practice placement updates');
+      add(updates,'p',winners.length+' selected tracks · 
+    let bins=0;
+    try{bins=['cafe','studio'].filter(k=>localStorage.getItem('nlc.crate.'+k)).length}catch{}
+    const goals=milestones(all,bins);
+    const progress=$('#progress');
+    progress.replaceChildren();
+    add(progress,'small','Browser practice · '+goals.filter(g=>g[1]).length+' / 3 milestones');
+    for(const [title,done] of goals)add(progress,'div',(done?'✓ ':'○ ')+title);
+    urls.forEach(url=>URL.revokeObjectURL(url));
+    urls.length=0;
+    entries.textContent=all.length?'':'Open a brief and save a practice submission to start your portfolio.';
+    for(const track of all.sort((a,b)=>b.created-a.created)){
+      const item=add(entries,'article','');
+      add(item,'small',track.title+' / '+track.seconds+' sec at '+track.start+'s');
+      add(item,'h3',track.song+' — '+track.artist);
+      const placement=placements[track.call];
+      add(item,'p',placement?(placement.trackId===track.id?'Selected · practice placement':'Not selected · practice placement'):'Submitted locally · awaiting practice review');
+      const audio=add(item,'audio','');
+      audio.controls=true;
+      audio.preload='metadata';
+      audio.src=URL.createObjectURL(track.audio);
+      urls.push(audio.src);
+      if(track.source==='studio007'){
+        const download=add(item,'a','Download '+track.seconds+'s WAV');
+        download.href=audio.src;
+        download.download=track.song+'.wav';
+      }
+      audio.onloadedmetadata=()=>audio.currentTime=track.start;
+      audio.onplay=()=>{
+        for(const other of document.querySelectorAll('audio'))if(other!==audio)other.pause();
+        if(audio.currentTime>=track.start+track.seconds || audio.currentTime<track.start)audio.currentTime=track.start;
+      };
+      audio.ontimeupdate=()=>{if(audio.currentTime>=track.start+track.seconds)audio.pause()};
+      const star=add(item,'button',track.star?'★ Shortlisted · Undo':'Shortlist this track');
+      star.onclick=async()=>{
+        try{
+          await tracks('put',{...track,star:!track.star});
+          await portfolio();
+        }catch{star.textContent='Cannot update storage'}
+      };
+      const remove=add(item,'button','Delete local submission');
+      remove.className='remove';
+      remove.onclick=async()=>{
+        if(!confirm('Delete this saved audio and entry?'))return;
+        try{await tracks('delete',track.id);await portfolio()}catch{remove.textContent='Cannot delete entry'}
+      };
+    }
+  }catch{entries.textContent='Portfolio unavailable. Check storage permissions.'}
+}
+window.addEventListener('pageshow',portfolio);
+window.addEventListener('storage',e=>{if(e.key==='nlc.business.review.v1')portfolio()});
+</script>
+</html>
++(winners.reduce((sum,p)=>sum+p.artistCents,0)/100).toFixed(2)+' simulated artist compensation. No money earned or payable.');
+      for(const p of winners){
+        const item=add(updates,'article','');
+        add(item,'strong','Selected: '+p.song+' — '+p.artist);
+        add(item,'p',p.title+' · '+p.license);
+        add(item,'small','Practice selection · 
+    let bins=0;
+    try{bins=['cafe','studio'].filter(k=>localStorage.getItem('nlc.crate.'+k)).length}catch{}
+    const goals=milestones(all,bins);
+    const progress=$('#progress');
+    progress.replaceChildren();
+    add(progress,'small','Browser practice · '+goals.filter(g=>g[1]).length+' / 3 milestones');
+    for(const [title,done] of goals)add(progress,'div',(done?'✓ ':'○ ')+title);
+    urls.forEach(url=>URL.revokeObjectURL(url));
+    urls.length=0;
+    entries.textContent=all.length?'':'Open a brief and save a practice submission to start your portfolio.';
+    for(const track of all.sort((a,b)=>b.created-a.created)){
+      const item=add(entries,'article','');
+      add(item,'small',track.title+' / '+track.seconds+' sec at '+track.start+'s');
+      add(item,'h3',track.song+' — '+track.artist);
+      const audio=add(item,'audio','');
+      audio.controls=true;
+      audio.preload='metadata';
+      audio.src=URL.createObjectURL(track.audio);
+      urls.push(audio.src);
+      if(track.source==='studio007'){
+        const download=add(item,'a','Download '+track.seconds+'s WAV');
+        download.href=audio.src;
+        download.download=track.song+'.wav';
+      }
+      audio.onloadedmetadata=()=>audio.currentTime=track.start;
+      audio.onplay=()=>{
+        for(const other of document.querySelectorAll('audio'))if(other!==audio)other.pause();
+        if(audio.currentTime>=track.start+track.seconds || audio.currentTime<track.start)audio.currentTime=track.start;
+      };
+      audio.ontimeupdate=()=>{if(audio.currentTime>=track.start+track.seconds)audio.pause()};
+      const star=add(item,'button',track.star?'★ Shortlisted · Undo':'Shortlist this track');
+      star.onclick=async()=>{
+        try{
+          await tracks('put',{...track,star:!track.star});
+          await portfolio();
+        }catch{star.textContent='Cannot update storage'}
+      };
+      const remove=add(item,'button','Delete local submission');
+      remove.className='remove';
+      remove.onclick=async()=>{
+        if(!confirm('Delete this saved audio and entry?'))return;
+        try{await tracks('delete',track.id);await portfolio()}catch{remove.textContent='Cannot delete entry'}
+      };
+    }
+  }catch{entries.textContent='Portfolio unavailable. Check storage permissions.'}
+}
+window.addEventListener('pageshow',portfolio);
+</script>
+</html>
++(p.artistCents/100).toFixed(2));
+      }
+    }catch{add(updates,'p','Placement updates unavailable.')}
+
     let bins=0;
     try{bins=['cafe','studio'].filter(k=>localStorage.getItem('nlc.crate.'+k)).length}catch{}
     const goals=milestones(all,bins);
