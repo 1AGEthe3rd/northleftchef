@@ -7,8 +7,8 @@ export const calls = {
     brief:'Build an instrumental for a training reel. Open with a sharp hit, drop the drums halfway for a spoken line and bring them back for the final combination.' }
 };
 
-export function drawPoster(canvas,id){
-  const {title,color,ink,seconds,bpm}=calls[id];
+export function drawPoster(canvas,id,entry=calls[id]){
+  const {title,color,ink,seconds,bpm}=entry;
   canvas.width=600;
   canvas.height=800;
   const g=canvas.getContext('2d');
@@ -37,4 +37,37 @@ export function drawPoster(canvas,id){
   g.fillStyle=ink;
   line(seconds+' SEC    /    '+bpm+' BPM',40,712);
   line('OPEN BRIEF   ↗',28,765);
+}
+
+export function split(budget){
+  const fee=Math.round(budget*20)/100;
+  return 'Client $'+budget+' / Artist $'+(budget-fee).toFixed(2)+' / NLC $'+fee.toFixed(2)+' (20%)';
+}
+
+export function readCalls(){
+  try{
+    const drafts=JSON.parse(localStorage.getItem('nlc.briefs.v1')||'{}');
+    return {...drafts,...calls};
+  }catch{return {...calls}}
+}
+
+export function deskDB(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('nlc-auditions',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('tracks',{keyPath:'id'});
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+}
+
+export async function tracks(method,...args){
+  const db=await deskDB();
+  try{
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('tracks',method==='getAll'?'readonly':'readwrite');
+      const request=tx.objectStore('tracks')[method](...args);
+      tx.oncomplete=()=>resolve(request.result);
+      tx.onabort=()=>reject(tx.error);
+    });
+  }finally{db.close()}
 }

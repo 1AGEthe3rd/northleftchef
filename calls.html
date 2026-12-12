@@ -19,7 +19,7 @@ button:disabled{opacity:.45}
 p{color:#d2d9da}
 @media(max-width:660px){main{display:block;margin-top:22px}canvas{float:right;width:26%;margin:0 0 10px 14px}section{font-size:14px}nav{font-size:14px}}
 </style>
-<nav><a href="./">← NorthLeftChef</a><span id="progress"></span></nav>
+<nav><a href="./desk.html">← Music calls</a><span id="progress"></span></nav>
 <main>
 <canvas aria-label="Music call poster"></canvas>
 <article>
@@ -37,24 +37,33 @@ p{color:#d2d9da}
 <button disabled></button>
 <div role="status"></div>
 <a id="save" hidden>Download practice pitch (.txt)</a>
+<form hidden>
+<label>Artist name<input name="artist" required maxlength="48"></label>
+<label>Track title<input name="song" required maxlength="70"></label>
+<p>This saves a copy of the audio in this browser. Anyone using this browser profile can review it. Delete it from your portfolio.</p>
+<button>Save practice submission</button>
+</form>
+<p id="result" role="status"></p>
+<a href="./desk.html#portfolio">View portfolio →</a>
 </article></main>
 <script type="module">
-import {calls,drawPoster} from './calls.mjs';
+import {readCalls,drawPoster,tracks,split} from './calls.mjs';
 const $=s=>document.querySelector(s);
+const calls=readCalls();
 const key=new URLSearchParams(location.search).get('call');
 const id=Object.hasOwn(calls,key)?key:'rain';
 const c=calls[id];
-drawPoster($('canvas'),id);
+drawPoster($('canvas'),id,c);
 document.body.style.setProperty('--accent',c.color);
 $('h1').textContent=c.title;
 $('#spec').textContent=c.client+' · '+c.seconds+' sec · '+c.bpm+' BPM';
 $('#brief').textContent=c.brief;
 $('#studio').href='./studio-007/?call='+id;
-const fee=c.budget*.2;
-$('#split').textContent='Client $'+c.budget+'   /   Artist $'+(c.budget-fee)+'   /   NLC $'+fee+' (20%)';
+
+$('#split').textContent=split(c.budget);
 try{
   localStorage.setItem('nlc.found.'+id,'1');
-  $('#progress').textContent=Object.keys(calls).filter(k=>localStorage.getItem('nlc.found.'+k)).length+' / 2 posters found';
+  $('#progress').textContent=Object.keys(calls).filter(k=>localStorage.getItem('nlc.found.'+k)).length+' / '+Object.keys(calls).length+' briefs opened';
 }catch{}
 const audio=$('audio'),file=$('[type=file]'),start=$('[type=number]'),play=$('button'),save=$('#save');
 const status=$('[role=status]');
@@ -68,6 +77,8 @@ function check(){
   const t=start.valueAsNumber;
   const valid=Number.isFinite(audio.duration)&&t>=0&&t+c.seconds<=audio.duration+.001;
   play.disabled=!valid;
+  $('form').hidden=!valid;
+  $('#result').textContent='';
   status.textContent=valid?'Ready to preview.':'Choose a track and start time with at least '+c.seconds+' seconds remaining.';
   if(!valid)return;
   const pitch=['NLC practice pitch • no submission or rights granted',c.title,c.brief,
@@ -95,6 +106,20 @@ audio.ontimeupdate=()=>{
     audio.pause();
     end=null;
   }
+};
+$('form').onsubmit=async event=>{
+  event.preventDefault();
+  if(play.disabled)return;
+  const button=$('form button');
+  button.disabled=true;
+  try{
+    const data=new FormData(event.target);
+    await tracks('put',{id:crypto.randomUUID(),call:id,artist:data.get('artist'),song:data.get('song'),
+      audio:file.files[0],start:start.valueAsNumber,seconds:c.seconds,title:c.title,created:Date.now()});
+    $('#result').textContent='Saved to your local portfolio. No audio sent.';
+  }catch{
+    $('#result').textContent='Could not save. Check browser storage or try a smaller file.';
+  }finally{button.disabled=false}
 };
 </script>
 </html>

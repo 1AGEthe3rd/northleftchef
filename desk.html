@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music desk · NorthLeftChef</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:960px;padding:24px;background:#101718;color:#fff6e9;font:16px/1.5 system-ui}
+nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+a,small{color:#aff5d3;font-weight:bold}
+h1{letter-spacing:-.055em;font-size:clamp(42px,8vw,78px);line-height:1;margin:32px 0 16px}
+h2{margin:0 0 10px}
+p{color:#c1cccc}
+article,form{background:#1a2426;border:1px solid #344446;padding:20px;border-radius:14px;overflow-wrap:anywhere}
+#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+canvas{width:34%;float:right;margin-left:14px}
+section{margin:32px 0;scroll-margin:20px}
+label{display:block;flex:1;min-width:125px}
+input,textarea,select,button{display:block;width:100%;background:#101718;color:inherit;font:inherit;padding:10px;border:1px solid #516465;border-radius:7px;margin:5px 0 14px}
+button{cursor:pointer;border:none;font-weight:bold;color:#101718;background:#aff5d3}
+button.remove{background:transparent;color:#ffaf91;border:1px solid}
+audio{width:100%}
+#entries article{margin-bottom:12px}
+@media(max-width:500px){body{padding:16px}nav{font-size:14px}article,form{padding:16px}}
+</style>
+<nav><a href="./">← Venue</a><a href="#portfolio">Portfolio</a><a href="#business">Business desk</a></nav>
+<h1>Music calls</h1>
+<small>NORTHLEFTCHEF &nbsp; / &nbsp; PORTLAND</small>
+<p>Practice room · Only this browser can see your saved work. No live clients, licenses or payments. Clearing browser data removes your work.</p>
+<section id="board"></section>
+<section id="portfolio">
+<h2>Artist portfolio</h2>
+<p>Review your cuts and shortlist tracks for each brief.</p>
+<div id="entries" aria-live="polite">Loading…</div>
+</section>
+<section id="business">
+<h2>Business desk</h2>
+<p>Create a practice brief and poster for the board. Use fictional details. Each brief models one organic social post for 90 days.</p>
+<form>
+<label>Business name<input name="client" required maxlength="48" placeholder="Example coffee cart"></label>
+<label>Poster headline<input name="title" required maxlength="24" placeholder="Morning Rush"></label>
+<label>Describe the music and where it will play<textarea name="brief" required rows="3" maxlength="500"></textarea></label>
+<div class="row">
+<label>Length (sec)<input name="seconds" type="number" min="5" max="300" value="15" required></label>
+<label>Tempo (BPM)<input name="bpm" type="number" min="30" max="250" value="85" required></label>
+<label>Budget (USD)<input name="budget" type="number" min="1" max="100000" value="250" required></label>
+</div>
+<label>Poster color<select name="color"><option value="#aff5d3">Mint</option><option value="#ffaf70">Apricot</option><option value="#d2bdff">Lilac</option></select></label>
+<p id="quote"></p>
+<button>Create local poster</button>
+<output></output>
+</form>
+</section>
+<script type="module">
+import {calls,readCalls,tracks,split,drawPoster} from './calls.mjs';
+const $=s=>document.querySelector(s);
+const form=$('form');
+function add(parent,tag,text){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  parent.append(el);
+  return el;
+}
+function store(data){
+  for(const key of Object.keys(calls))delete data[key];
+  localStorage.setItem('nlc.briefs.v1',JSON.stringify(data));
+}
+function board(){
+  $('#board').replaceChildren();
+  for(const [id,c] of Object.entries(readCalls())){
+    const card=add($('#board'),'article','');
+    drawPoster(add(card,'canvas',''),id,c);
+    add(card,'small',Object.hasOwn(calls,id)?'DEMO':'YOUR BRIEF');
+    add(card,'h2',c.title);
+    add(card,'p',c.client);
+    add(card,'p',c.seconds+' sec · '+c.bpm+' BPM');
+    add(card,'p',split(c.budget));
+    add(card,'a','Open brief →').href='./calls.html?call='+encodeURIComponent(id);
+    if(!Object.hasOwn(calls,id)){
+      const remove=add(card,'button','Remove poster');
+      remove.className='remove';
+      remove.onclick=()=>{
+        if(!confirm('Remove this poster? Saved tracks stay in your portfolio.'))return;
+        const data=readCalls();
+        delete data[id];
+        try{store(data);board()}catch{remove.textContent='Storage unavailable'}
+      };
+    }
+  }
+}
+board();
+form.oninput=()=>$('#quote').textContent=split(Number(form.elements.budget.value));
+form.oninput();
+form.onsubmit=e=>{
+  e.preventDefault();
+  const c=Object.fromEntries(new FormData(form));
+  c.ink='#142932';
+  c.seconds=Number(c.seconds);
+  c.budget=Number(c.budget);
+  try{
+    store({['brief-'+crypto.randomUUID()]:c,...readCalls()});
+    board();
+    form.reset();
+    form.oninput();
+    location.hash='board';
+    $('#board').scrollIntoView();
+  }catch{$('output').textContent='Unable to save. Check browser storage.'}
+};
+const entries=$('#entries');
+const urls=[];
+async function portfolio(){
+  try{
+    const all=await tracks('getAll');
+    urls.forEach(url=>URL.revokeObjectURL(url));
+    urls.length=0;
+    entries.textContent=all.length?'':'Open a brief and save a practice submission to start your portfolio.';
+    for(const track of all.sort((a,b)=>b.created-a.created)){
+      const item=add(entries,'article','');
+      add(item,'small',track.title+' / '+track.seconds+' sec at '+track.start+'s');
+      add(item,'h3',track.song+' — '+track.artist);
+      const audio=add(item,'audio','');
+      audio.controls=true;
+      audio.preload='metadata';
+      audio.src=URL.createObjectURL(track.audio);
+      urls.push(audio.src);
+      audio.onloadedmetadata=()=>audio.currentTime=track.start;
+      audio.onplay=()=>{
+        for(const other of document.querySelectorAll('audio'))if(other!==audio)other.pause();
+        if(audio.currentTime>=track.start+track.seconds || audio.currentTime<track.start)audio.currentTime=track.start;
+      };
+      audio.ontimeupdate=()=>{if(audio.currentTime>=track.start+track.seconds)audio.pause()};
+      const star=add(item,'button',track.star?'★ Shortlisted · Undo':'Shortlist this track');
+      star.onclick=async()=>{
+        try{
+          await tracks('put',{...track,star:!track.star});
+          await portfolio();
+        }catch{star.textContent='Cannot update storage'}
+      };
+      const remove=add(item,'button','Delete local submission');
+      remove.className='remove';
+      remove.onclick=async()=>{
+        if(!confirm('Delete this saved audio and entry?'))return;
+        try{await tracks('delete',track.id);await portfolio()}catch{remove.textContent='Cannot delete entry'}
+      };
+    }
+  }catch{entries.textContent='Portfolio unavailable. Check storage permissions.'}
+}
+window.addEventListener('pageshow',portfolio);
+</script>
+</html>

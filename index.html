@@ -861,6 +861,10 @@ const recordsButton=document.createElement('button');
 recordsButton.type='button';recordsButton.textContent='Records';recordsButton.setAttribute('aria-label','Open NorthLeftChef Records listening room');
 recordsButton.onclick=()=>location.assign('./records/');
 document.getElementById('tools').appendChild(recordsButton);
+const deskButton=document.createElement("button");
+deskButton.textContent="Music calls";
+deskButton.onclick=()=>location.assign("./desk.html");
+document.getElementById("tools").appendChild(deskButton);
 const besutoButton=document.createElement('button');besutoButton.type='button';besutoButton.textContent='NNB';besutoButton.setAttribute('aria-label','Visit No Name Besuto');besutoButton.onclick=()=>{if(confirm('Leave NorthLeftChef and visit No Name Besuto?'))location.assign('https://nonamebesuto.com/');};document.getElementById('tools').appendChild(besutoButton);
 setNLCLighting();
 
@@ -879,6 +883,34 @@ function hangCall(id,x,z,angle){
     scene.add(poster);
     target(poster,id,'','call');
 }
+// Café side of the studio divider.
+box(-.21,2.1,-3.98,.15,1.85,4.6,wood);
+const board=document.createElement('canvas');
+board.width=1200;
+board.height=450;
+const boardArt=board.getContext('2d');
+boardArt.fillStyle='#12232a';
+boardArt.fillRect(0,0,1200,450);
+boardArt.fillStyle='#bafdd1';
+boardArt.font='bold 84px sans-serif';
+boardArt.fillText('MUSIC CALLS',55,135);
+boardArt.fillStyle='#fff5e3';
+boardArt.font='48px sans-serif';
+boardArt.fillText('Find a brief   /   Pitch a beat',55,240);
+boardArt.fillText('Artist portfolio   +   Business desk',55,350);
+for(const [i,id] of ['rain','night'].entries()){
+  const print=document.createElement('canvas');
+  drawPoster(print,id);
+  boardArt.drawImage(print,785+i*190,30,170,227);
+}
+const paper=new THREE.CanvasTexture(board);
+paper.colorSpace=THREE.SRGBColorSpace;
+const notice=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.65),
+  new THREE.MeshBasicMaterial({map:paper,toneMapped:false}));
+notice.position.set(-.30,2.1,-3.98);
+notice.rotation.y=-Math.PI/2;
+scene.add(notice);
+target(notice,'Music calls','','desk');
 hangCall('rain',-.23,3.3,-Math.PI/2);
 hangCall('night',14.76,-.55,-Math.PI/2);
 
@@ -1025,6 +1057,7 @@ function nlcDeskBlocked(x,z){
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
 function show(t){
+    if(t.action==='desk'){location.assign('./desk.html');return;}
     if(t.action==='call'){location.assign('./calls.html?call='+t.name);return;}
     if(t.action==='records'){location.assign('./records/');return;}if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
 document.getElementById('close').onclick=()=>{panel.style.display='none';panelOpen=false};
@@ -1055,7 +1088,8 @@ function nlcContext(){
     const t=nlcFacingTarget();
     if(t){
         return {
-            label:t.action==='call'?'OPEN MUSIC BRIEF':
+            label:t.action==='desk'?'MUSIC CALLS':
+                  t.action==='call'?'OPEN MUSIC BRIEF':
                   t.action==='studio'?'🎹 MAKE BEATS':
                   t.action==='dj'?'🎧 USE DJ DECKS':
                   t.action==='radio'?'🎵 USE RADIO':
