@@ -46,6 +46,10 @@ audio{width:100%}
 <label>Budget (USD)<input name="budget" type="number" min="1" max="100000" value="250" required></label>
 </div>
 <label>Poster color<select name="color"><option value="#1bfd9c">1AGE green</option><option value="#ff62d9">Hot pink</option><option value="#37edff">Electric cyan</option><option value="#ba89ff">UV violet</option></select></label>
+<label>Poster artwork<select name="motif"><option value="vinyl">Vinyl grooves</option><option value="wave">Sound wave</option><option value="orbit">Cosmic orbit</option><option value="grid">Neon grid</option></select></label>
+<label>Poster tagline<input name="tagline" maxlength="28" placeholder="OPEN BRIEF"></label>
+<h3>Live poster preview</h3><canvas id="posterPreview" style="float:none;width:min(100%,300px);margin:0;display:block" aria-label="Music opportunity poster preview"></canvas>
+<button type="button" id="downloadPoster">Download poster PNG</button>
 <p id="quote"></p>
 <button>Create local poster</button>
 <output></output>
@@ -90,7 +94,20 @@ function board(){
   }
 }
 board();
-form.oninput=()=>$('#quote').textContent=split(Number(form.elements.budget.value));
+form.oninput=()=>{
+  $('#quote').textContent=split(Number(form.elements.budget.value));
+  const draft=Object.fromEntries(new FormData(form));
+  drawPoster($('#posterPreview'),'preview',{...draft,title:draft.title||'YOUR MUSIC CALL',ink:'#142932'});
+};
+$('#downloadPoster').onclick=()=>{
+  form.oninput();
+  $('#posterPreview').toBlob(blob=>{
+    if(!blob){$('output').textContent='Poster export unavailable.';return}
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='nlc-practice-poster.png';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  },'image/png');
+};
 form.oninput();
 form.onsubmit=e=>{
   e.preventDefault();
