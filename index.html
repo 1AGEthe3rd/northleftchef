@@ -770,7 +770,7 @@ function updateDJScreen(time){
 // NLC ACID LOFI 001 — removable interior art and fluorescent fixtures.
 // Visual approximation of founder's provisional ringless geometric mark.
 // All additions are wall/ceiling mounted; no entrances or movement logic changed.
-const nlcPalette={purple:'#8500ff',pink:'#ff1493',orange:'#ff9000',green:'#1bfd9c'};
+const nlcPalette={purple:'#8500ff',pink:'#ff1493',cyan:'#37edff',orange:'#ff9000',green:'#1bfd9c'};
 function nlcGraphic(kind){
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
   const g=canvas.getContext('2d'),p=nlcPalette;
@@ -795,7 +795,7 @@ function nlcGraphic(kind){
     g.strokeStyle=p.pink;g.lineWidth=4;
     for(let i=0;i<5;i++){g.beginPath();g.moveTo(60+i*20,390+i*9);g.lineTo(452-i*20,390+i*9);g.stroke();}
   }else if(kind==='sound'){
-    disc(256,231,145,p.purple);disc(256,231,115,'#09060e');disc(256,231,47,p.orange);disc(256,231,10,'#09060e');
+    disc(256,231,145,p.purple);disc(256,231,115,'#09060e');disc(256,231,47,p.cyan);disc(256,231,10,'#09060e');
     g.strokeStyle=p.green;g.lineWidth=4;
     for(let i=0;i<3;i++){g.beginPath();g.arc(256,231,66+i*15,.2,5.3);g.stroke();}
     for(let i=0;i<18;i++){g.fillStyle=i%2?p.pink:p.green;const h=12+Math.abs(Math.sin(i*1.17))*43;g.fillRect(74+i*20,429-h,9,h);}
@@ -803,7 +803,7 @@ function nlcGraphic(kind){
   if(kind!=='logo'){
     g.strokeStyle=p.purple;g.lineWidth=6;g.strokeRect(14,14,484,484);
     g.font='bold 27px system-ui';g.textAlign='center';g.fillStyle=p.green;g.fillText('ACID LOFI',256,63);
-    g.font='bold 19px system-ui';g.fillStyle=p.orange;g.fillText('NORTHLEFTCHEF',256,478);
+    g.font='bold 19px system-ui';g.fillStyle=p.cyan;g.fillText('NORTHLEFTCHEF',256,478);
   }
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return texture;
@@ -897,7 +897,7 @@ board.height=450;
 const boardArt=board.getContext('2d');
 boardArt.fillStyle='#12232a';
 boardArt.fillRect(0,0,1200,450);
-boardArt.fillStyle='#bafdd1';
+boardArt.fillStyle='#1bfd9c';
 boardArt.font='bold 84px sans-serif';
 boardArt.fillText('MUSIC CALLS',55,135);
 boardArt.fillStyle='#fff5e3';
@@ -985,7 +985,7 @@ nlcDesk(4.5,-2.65,3.2,1.55);
 box(4.5,1.17,-2.60,2.14,.19,1.08,nlcCase);
 box(4.5,1.22,-2.055,2.10,.045,.025,nlcNeon.purple);
 for(let row=0;row<4;row++)for(let col=0;col<4;col++){
-  const color=['purple','pink','green','orange'][row];
+  const color=['purple','pink','green','cyan'][row];
   box(3.88+col*.26,1.29,-2.92+row*.22,.215,.055,.18,nlcNeon[color]);
 }
 box(5.23,1.28,-2.91,.48,.03,.25,nlcNeon.green);
@@ -1045,11 +1045,11 @@ const recordsCanvas=document.createElement('canvas');recordsCanvas.width=768;rec
 const rc=recordsCanvas.getContext('2d');rc.fillStyle='#100719';rc.fillRect(0,0,768,608);
 rc.strokeStyle=nlcPalette.purple;rc.lineWidth=9;rc.strokeRect(15,15,738,578);
 rc.fillStyle=nlcPalette.pink;rc.font='bold 43px system-ui';rc.textAlign='center';rc.fillText('NORTHLEFTCHEF',384,84);
-rc.fillStyle=nlcPalette.orange;rc.font='bold 71px system-ui';rc.fillText('RECORDS',384,157);
+rc.fillStyle=nlcPalette.green;rc.font='bold 71px system-ui';rc.fillText('RECORDS',384,157);
 rc.fillStyle='#07040c';rc.beginPath();rc.arc(384,329,137,0,Math.PI*2);rc.fill();
 rc.strokeStyle=nlcPalette.purple;rc.lineWidth=5;
 for(const radius of [75,100,129]){rc.beginPath();rc.arc(384,329,radius,0,Math.PI*2);rc.stroke();}
-rc.fillStyle=nlcPalette.orange;rc.beginPath();rc.arc(384,329,52,0,Math.PI*2);rc.fill();
+rc.fillStyle=nlcPalette.green;rc.beginPath();rc.arc(384,329,52,0,Math.PI*2);rc.fill();
 rc.fillStyle='#07040c';rc.beginPath();rc.arc(384,329,8,0,Math.PI*2);rc.fill();
 rc.fillStyle=nlcPalette.green;rc.font='bold 31px system-ui';rc.fillText('LISTENING ROOM',384,517);
 rc.fillStyle='#d9b2f7';rc.font='24px system-ui';rc.fillText('ORIGINAL RELEASES · ACID LOFI',384,561);
@@ -1062,7 +1062,7 @@ function recordBin(x,id,accent){
   box(x,.49,z,1.5,.98,1.15,nlcCase);
   for(let i=0;i<8;i++){
     const face=z-.45+i*.12;
-    box(x,1.34-i*.035,face,1.24,1.2,.06,i===7?nlcNeon.orange:i%2?nlcMetal:accent);
+    box(x,1.34-i*.035,face,1.24,1.2,.06,i===7?nlcNeon.cyan:i%2?nlcMetal:accent);
     if(i===7){
       nlcFaceDisc(x,1.32,face+.04,.45,.025,nlcRubber);
       nlcFaceDisc(x,1.32,face+.065,.16,.025,accent);
@@ -1090,7 +1090,7 @@ nlcProxy(-11.2,.86,-5.9,2.72,1.72,.96,'Listening station','','pitches');
 // Merchandise display at the café counter.
 box(-10,.46,-2.2,1.84,.92,.74,wood);
 box(-10,1.72,-2.2,1.98,.08,.88,nlcCase);
-box(-10.44,2.09,-2.2,.68,.68,.05,nlcNeon.orange);
+box(-10.44,2.09,-2.2,.68,.68,.05,nlcNeon.pink);
 nlcFaceDisc(-10.44,2.09,-2.15,.3,.03,nlcRubber);
 nlcFaceDisc(-10.44,2.09,-2.12,.09,.03,nlcNeon.green);
 for(let j=0;j<3;j++)box(-9.57,1.82+j*.11,-2.2,.58,.1,.46,[nlcNeon.pink,nlcCase,nlcNeon.purple][j]);

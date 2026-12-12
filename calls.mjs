@@ -1,8 +1,8 @@
 export const calls = {
-  rain: { title:'Rain Check', client:'Portland coffee cart', color:'#aff5d3', ink:'#143846',
+  rain: { title:'Rain Check', client:'Portland coffee cart', color:'#1bfd9c', ink:'#051c1b',
     seconds:15, bpm:'76–86', budget:250,
     brief:'Score a rainy morning coffee reel. Start with a warm chord, leave room for the espresso hiss and land the last note on the cup reveal.' },
-  night: { title:'Last Round', client:'Boxing gym', color:'#ffaf70', ink:'#372041',
+  night: { title:'Last Round', client:'Boxing gym', color:'#ff62d9', ink:'#1c082d',
     seconds:30, bpm:'94–106', budget:500,
     brief:'Build an instrumental for a training reel. Open with a sharp hit, drop the drums halfway for a spoken line and bring them back for the final combination.' }
 };
