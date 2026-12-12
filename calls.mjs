@@ -24,19 +24,29 @@ export function drawPoster(canvas,id,entry=calls[id]){
   g.fillRect(36,190,528,460);
   g.strokeStyle=color;
   g.lineWidth=6;
-  for(let i=0;i<18;i++){
+  const motif=entry.motif||'vinyl';
+  if(motif==='vinyl')for(let i=0;i<18;i++){
     g.beginPath();
     g.arc(300,420,20+i*11,0,Math.PI*2);
     g.stroke();
   }
   g.fillStyle=color;
-  for(let i=0;i<24;i++){
+  if(motif==='orbit'){
+    g.strokeStyle=color;
+    for(let i=0;i<8;i++){g.beginPath();g.ellipse(300,420,240,70,i*Math.PI/8,0,Math.PI*2);g.stroke()}
+  }
+  if(motif==='grid'){
+    g.strokeStyle=color;
+    for(let i=0;i<9;i++){g.beginPath();g.moveTo(36+i*66,190);g.lineTo(564-i*66,650);g.stroke()}
+    for(let i=0;i<8;i++)g.strokeRect(60+i*24,215+i*24,480-i*48,410-i*48);
+  }
+  if(motif==='vinyl'||motif==='wave')for(let i=0;i<24;i++){
     const h=18+Math.abs(Math.sin(i*1.6)*Math.cos(i*.34))*150;
     g.fillRect(48+i*21,420-h/2,11,h);
   }
   g.fillStyle=ink;
   line(seconds+' SEC    /    '+bpm+' BPM',40,712);
-  line('OPEN BRIEF   ↗',28,765);
+  line(entry.tagline||'OPEN BRIEF   ↗',28,765);
 }
 
 export function split(budget){
