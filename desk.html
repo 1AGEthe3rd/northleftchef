@@ -131,6 +131,11 @@ async function portfolio(){
       audio.preload='metadata';
       audio.src=URL.createObjectURL(track.audio);
       urls.push(audio.src);
+      if(track.source==='studio007'){
+        const download=add(item,'a','Download '+track.seconds+'s WAV');
+        download.href=audio.src;
+        download.download=track.song+'.wav';
+      }
       audio.onloadedmetadata=()=>audio.currentTime=track.start;
       audio.onplay=()=>{
         for(const other of document.querySelectorAll('audio'))if(other!==audio)other.pause();
