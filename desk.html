@@ -29,7 +29,7 @@ audio{width:100%}
 <p>Practice room · Only this browser can see your saved work. No live clients, licenses or payments. Clearing browser data removes your work.</p>
 <section id="board"></section>
 <section id="portfolio">
-<h2>Artist portfolio</h2>
+<h2>Artist portfolio</h2><div id="progress"></div>
 <p>Review your cuts and shortlist tracks for each brief.</p>
 <div id="entries" aria-live="polite">Loading…</div>
 </section>
@@ -52,6 +52,7 @@ audio{width:100%}
 </form>
 </section>
 <script type="module">
+import {milestones} from './floor.mjs';
 import {calls,readCalls,tracks,split,drawPoster} from './calls.mjs';
 const $=s=>document.querySelector(s);
 const form=$('form');
@@ -111,6 +112,13 @@ const urls=[];
 async function portfolio(){
   try{
     const all=await tracks('getAll');
+    let bins=0;
+    try{bins=['cafe','studio'].filter(k=>localStorage.getItem('nlc.crate.'+k)).length}catch{}
+    const goals=milestones(all,bins);
+    const progress=$('#progress');
+    progress.replaceChildren();
+    add(progress,'small','Browser practice · '+goals.filter(g=>g[1]).length+' / 3 milestones');
+    for(const [title,done] of goals)add(progress,'div',(done?'✓ ':'○ ')+title);
     urls.forEach(url=>URL.revokeObjectURL(url));
     urls.length=0;
     entries.textContent=all.length?'':'Open a brief and save a practice submission to start your portfolio.';

@@ -546,6 +546,11 @@
     }
 }
 
+</style><style>
+body #panel{z-index:10000;bottom:auto;top:50%;transform:translateY(-50%);max-height:90dvh;overflow:auto}
+#panelActions .product{display:flex;align-items:center;width:100%;gap:10px}
+.product span{flex:1}
+#panelActions button{min-height:42px;min-width:42px}
 </style></head><body><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">VIRTUAL CAFÉ 001</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button></div></div>
 <button id="nlcMenuButton" type="button"
         aria-label="Open NorthLeftChef menu"
@@ -593,6 +598,7 @@ INTERACT
 
 <audio id="player" loop></audio><script type="module">
 import {drawPoster} from './calls.mjs';
+import {people,visitors,goods,subtotal} from './floor.mjs';
 import * as THREE from './vendor/three.module.js';
 import { arrivalDoor, crossedParkingDoor, FRONT_LIMIT, parkingDoorAt, parkingDoors, parkingUrl } from './hq1-doorway.mjs';
 import { addInteriorFinish, buildGenevaStorefront } from './geneva-knauls.mjs';
@@ -924,7 +930,7 @@ function target(obj,name,info,action){
 target(
     box(-10,1.3,-2.2,1.8,.8,.7,green),
     'Café Counter',
-    'NorthLeftChef — independent music label. Café service is planned for a later phase.'
+    'NorthLeftChef — independent music label. Café service is planned for a later phase.','merch'
 );
 
 // Café radio
@@ -1081,12 +1087,59 @@ for(const side of [-1,1])box(-11.2+side*.32,1.23,-5.8,.15,.36,.28,nlcMetal);
 box(-11.2,.84,-5.51,2.45,.03,.045,nlcNeon.green);
 nlcEquipmentObstacles.push({x:-11.2,z:-5.97,w:2.74,d:.94});
 nlcProxy(-11.2,.86,-5.9,2.72,1.72,.96,'Listening station','','pitches');
+const updateGuests=visitors(THREE,scene,nlcProxy,nlcEquipmentObstacles);
+// Merchandise display at the café counter.
+box(-10,.46,-2.2,1.84,.92,.74,wood);
+box(-10,1.72,-2.2,1.98,.08,.88,nlcCase);
+box(-10.44,2.09,-2.2,.68,.68,.05,nlcNeon.orange);
+nlcFaceDisc(-10.44,2.09,-2.15,.3,.03,nlcRubber);
+nlcFaceDisc(-10.44,2.09,-2.12,.09,.03,nlcNeon.green);
+for(let j=0;j<3;j++)box(-9.57,1.82+j*.11,-2.2,.58,.1,.46,[nlcNeon.pink,nlcCase,nlcNeon.purple][j]);
+nlcEquipmentObstacles.push({x:-10,z:-2.2,w:1.95,d:.86});
+nlcProxy(-10,1.98,-2.2,1.94,.8,.86,'Merchandise','','merch');
+const bag=goods.map(()=>0);
+function counter(review=false){
+    const total=subtotal(bag);
+    show({name:review?'Review practice order':'NLC merchandise',info:'Demo only · No charge or delivery. Total $'+total});
+    function button(parent,text,fn){
+      const b=document.createElement('button');
+      b.textContent=text;b.onclick=fn;parent.append(b);return b;
+    }
+    goods.forEach(([label,price],i)=>{
+      if(review&&!bag[i])return;
+      const row=document.createElement('div');
+      row.className='product';
+      const title=document.createElement('span');
+      title.textContent=label+' · $'+price+' × '+bag[i];
+      row.append(title);actions.append(row);
+      if(!review){
+        button(row,'−',()=>{bag[i]--;counter()}).disabled=!bag[i];
+        button(row,'+',()=>{bag[i]++;counter()}).disabled=bag[i]>=9;
+      }
+    });
+    if(review){
+      button(actions,'Edit bag',()=>counter());
+      button(actions,'Finish demo',()=>{
+        bag.fill(0);
+        show({name:'Practice complete',info:'Demo total $'+total+'. No payment taken or order placed.'});
+      });
+    }else button(actions,'Review bag',()=>counter(true)).disabled=!total;
+}
 function nlcDeskBlocked(x,z){
   return nlcEquipmentObstacles.some(o=>Math.abs(x-o.x)<o.w/2+.24&&Math.abs(z-o.z)<o.d/2+.24);
 }
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
 function show(t){
+    if(t.action==='merch')return counter();
+    if(t.action==='visitor'){
+      const p=people.find(p=>p.name===t.name);
+      show({name:p.name+' · '+p.role,info:'Practice session · '+p.line});
+      for(const [title,url] of [['Open brief','calls.html?call='+p.call],['Find a groove','crate.html?bin='+p.bin+'&call='+p.call],['Artist progress','desk.html#portfolio']]){
+        const a=document.createElement('a');a.href='./'+url;a.textContent=title;actions.append(a);
+      }
+      return;
+    }
     if(t.action==='crate'){location.assign('./crate.html?bin='+t.name);return;}
     if(t.action==='pitches'){location.assign('./desk.html#portfolio');return;}
     if(t.action==='desk'){location.assign('./desk.html');return;}
@@ -1120,7 +1173,9 @@ function nlcContext(){
     const t=nlcFacingTarget();
     if(t){
         return {
-            label:t.action==='crate'?'DIG THROUGH RECORDS':
+            label:t.action==='visitor'?'TALK TO '+t.name.toUpperCase():
+                  t.action==='merch'?'BROWSE MERCH':
+                  t.action==='crate'?'DIG THROUGH RECORDS':
                   t.action==='pitches'?'LISTEN TO PITCHES':
                   t.action==='records'?'OPEN RECORDS':
                   t.action==='desk'?'MUSIC CALLS':
@@ -1425,6 +1480,6 @@ if (!Number.isFinite(camera.position.x) ||
 const combinedForward=Math.max(-1,Math.min(1,fw+nlcInput.forward));
 const combinedSide=Math.max(-1,Math.min(1,side+nlcInput.side));let dx=(Math.sin(yaw)*-combinedForward+Math.cos(yaw)*combinedSide)*speed,dz=(-Math.cos(yaw)*combinedForward-Math.sin(yaw)*combinedSide)*speed;const nx=camera.position.x+dx,nz=camera.position.z+dz;const crossedDoor = crossedParkingDoor(camera.position.x,camera.position.z,nx,nz);
 if (crossedDoor) { location.assign(parkingUrl(crossedDoor.id)); return; }
-const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();const now=performance.now();if(now-nlcLastDJFrame>=100){nlcLastDJFrame=now;updateDJScreen(now/1000);}renderer.render(scene,camera);
+const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();const now=performance.now();if(now-nlcLastDJFrame>=100){nlcLastDJFrame=now;updateDJScreen(now/1000);}updateGuests(now/1000,camera);renderer.render(scene,camera);
 }animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
