@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NorthLeftChef • Acid Lofi</title><meta name="description" content="NorthLeftChef — independent music label and virtual music studio in Portland's Soul District."><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M23%2027%20L23%2073%20L71%2073%20Z%22%20fill%3D%22none%22%20stroke%3D%22%238500ff%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2249.5%22%20cy%3D%2253%22%20r%3D%2219.5%22%20fill%3D%22%23ff9000%22%2F%3E%3Ccircle%20cx%3D%2260.5%22%20cy%3D%2245.5%22%20r%3D%223.2%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M50%209%20L65%2031%20L35%2031%20Z%22%20fill%3D%22%23ff1493%22%2F%3E%3C%2Fsvg%3E"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NorthLeftChef • Acid Lofi</title><meta name="description" content="NorthLeftChef — independent music label and virtual music studio in Portland's Soul District."><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20400%22%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20fill%3D%22%23030303%22%2F%3E%3Ccircle%20cx%3D%22198%22%20cy%3D%22198%22%20r%3D%22178%22%20stroke%3D%22%2300f5a0%22%20stroke-width%3D%2211%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M93%20108%20L93%20291%20L282%20291%20Z%22%20stroke%3D%22%239400ff%22%20stroke-width%3D%2212%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M200%2037%20L259%20125%20L142%20125%20Z%22%20fill%3D%22%23ff009c%22%2F%3E%3Cellipse%20cx%3D%22197%22%20cy%3D%22212%22%20rx%3D%2278%22%20ry%3D%2279%22%20fill%3D%22%23ff9200%22%2F%3E%3Cellipse%20cx%3D%22241%22%20cy%3D%22182%22%20rx%3D%2213%22%20ry%3D%2212.5%22%20fill%3D%22%23030303%22%2F%3E%3C%2Fsvg%3E"><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font:600 16px system-ui,sans-serif}canvas{display:block}button,a{font:inherit}button{cursor:pointer;border:2px solid #1bfd9c;border-radius:24px;background:#06170f;color:white;padding:12px 18px;min-height:52px}button:active{background:#1bfd9c;color:#000}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;pointer-events:none}#hud>*{pointer-events:auto}#brand{background:#000d;border:1px solid #1bfd9c;border-radius:18px;padding:12px 16px;color:#1bfd9c;font-size:19px}#tools{display:flex;flex-wrap:wrap;justify-content:end;gap:7px}#tools button{padding:8px 12px;min-height:44px;background:#000d}#hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000e;border:1px solid #1bfd9c;border-radius:18px;padding:10px 16px;text-align:center;max-width:92vw}#crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;pointer-events:none;color:#1bfd9c}#panel{display:none;position:fixed;inset:auto 12px 80px 12px;margin:auto;max-width:480px;background:#050b09f5;border:2px solid #1bfd9c;border-radius:24px;padding:20px;box-shadow:0 0 50px #1bfd9c44}#panel h2{margin:0 0 10px}#panel p{line-height:1.45}#panel .row{display:flex;flex-wrap:wrap;gap:10px}#panel a{display:inline-block;border:2px solid #1bfd9c;border-radius:20px;padding:12px 16px;color:white;text-decoration:none;background:#063321}#panel input{max-width:100%}#mobile{position:fixed;bottom:90px;left:12px;display:none;grid-template-columns:repeat(3,60px);gap:5px}#mobile button{border-radius:18px;min-height:56px;padding:0}#mobile .blank{visibility:hidden}#message{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:#000e;border-radius:16px;padding:8px 15px;display:none;text-align:center}@media(pointer:coarse){#mobile{display:grid}#hint{font-size:13px;bottom:10px}#brand{font-size:15px;padding:9px}#tools button{font-size:13px}#panel{bottom:170px}}
 
 /* NLC_CONSOLE_001 */
@@ -546,6 +546,11 @@
     }
 }
 
+</style><style>
+body #panel{z-index:10000;bottom:auto;top:50%;transform:translateY(-50%);max-height:90dvh;overflow:auto}
+#panelActions .product{display:flex;align-items:center;width:100%;gap:10px}
+.product span{flex:1}
+#panelActions button{min-height:42px;min-width:42px}
 </style></head><body><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">VIRTUAL CAFÉ 001</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button></div></div>
 <button id="nlcMenuButton" type="button"
         aria-label="Open NorthLeftChef menu"
@@ -592,6 +597,8 @@ INTERACT
 </div>
 
 <audio id="player" loop></audio><script type="module">
+import {drawPoster} from './calls.mjs';
+import {goods,subtotal} from './floor.mjs';
 import * as THREE from './vendor/three.module.js';
 import { arrivalDoor, crossedParkingDoor, FRONT_LIMIT, parkingDoorAt, parkingDoors, parkingUrl } from './hq1-doorway.mjs';
 import { addInteriorFinish, buildGenevaStorefront } from './geneva-knauls.mjs';
@@ -745,7 +752,7 @@ function updateDJScreen(time){
 
     g.fillStyle='#ff62d9';
     g.font='bold 42px system-ui';
-    g.fillText('ACID LOFI • NORTHWEST FLAVORS',w/2,175);
+    g.fillText('ACID LOFI',w/2,175);
 
     for(let i=0;i<48;i++){
         const height=25+Math.abs(Math.sin(time*2+i*.42))*170;
@@ -763,7 +770,7 @@ function updateDJScreen(time){
 // NLC ACID LOFI 001 — removable interior art and fluorescent fixtures.
 // Visual approximation of founder's provisional ringless geometric mark.
 // All additions are wall/ceiling mounted; no entrances or movement logic changed.
-const nlcPalette={purple:'#8500ff',pink:'#ff1493',orange:'#ff9000',green:'#1bfd9c'};
+const nlcPalette={purple:'#8500ff',pink:'#ff1493',cyan:'#37edff',orange:'#ff9000',green:'#1bfd9c'};
 function nlcGraphic(kind){
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
   const g=canvas.getContext('2d'),p=nlcPalette;
@@ -775,9 +782,11 @@ function nlcGraphic(kind){
   }
   function disc(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();}
   if(kind==='logo'){
-    tri(119,139,119,378,359,378,p.purple,true);
-    tri(256,46,332,160,180,160,p.pink);
-    disc(253,272,100,p.orange);disc(308,233,16,'#000');
+    g.save();g.scale(512/400,512/400);g.fillStyle='#030303';g.fillRect(0,0,400,400);
+    g.strokeStyle='#9400ff';g.lineWidth=12;g.lineJoin='round';g.beginPath();g.moveTo(93,108);g.lineTo(93,291);g.lineTo(282,291);g.closePath();g.stroke();
+    tri(200,37,259,125,142,125,'#ff009c');
+    g.fillStyle='#ff9200';g.beginPath();g.ellipse(197,212,78,79,0,0,Math.PI*2);g.fill();
+    g.fillStyle='#030303';g.beginPath();g.ellipse(241,182,13,12.5,0,0,Math.PI*2);g.fill();g.restore();
   }else if(kind==='northwest'){
     disc(374,125,54,p.pink);
     tri(35,362,188,112,343,362,p.purple);
@@ -786,15 +795,15 @@ function nlcGraphic(kind){
     g.strokeStyle=p.pink;g.lineWidth=4;
     for(let i=0;i<5;i++){g.beginPath();g.moveTo(60+i*20,390+i*9);g.lineTo(452-i*20,390+i*9);g.stroke();}
   }else if(kind==='sound'){
-    disc(256,231,145,p.purple);disc(256,231,115,'#09060e');disc(256,231,47,p.orange);disc(256,231,10,'#09060e');
+    disc(256,231,145,p.purple);disc(256,231,115,'#09060e');disc(256,231,47,p.cyan);disc(256,231,10,'#09060e');
     g.strokeStyle=p.green;g.lineWidth=4;
     for(let i=0;i<3;i++){g.beginPath();g.arc(256,231,66+i*15,.2,5.3);g.stroke();}
     for(let i=0;i<18;i++){g.fillStyle=i%2?p.pink:p.green;const h=12+Math.abs(Math.sin(i*1.17))*43;g.fillRect(74+i*20,429-h,9,h);}
   }
   if(kind!=='logo'){
     g.strokeStyle=p.purple;g.lineWidth=6;g.strokeRect(14,14,484,484);
-    g.font='bold 27px system-ui';g.textAlign='center';g.fillStyle=p.green;g.fillText(kind==='northwest'?'NORTHWEST FLAVORS':'ACID LOFI',256,63);
-    g.font='bold 19px system-ui';g.fillStyle=p.orange;g.fillText('NORTHLEFTCHEF',256,478);
+    g.font='bold 27px system-ui';g.textAlign='center';g.fillStyle=p.green;g.fillText('ACID LOFI',256,63);
+    g.font='bold 19px system-ui';g.fillStyle=p.cyan;g.fillText('NORTHLEFTCHEF',256,478);
   }
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return texture;
@@ -858,12 +867,59 @@ const recordsButton=document.createElement('button');
 recordsButton.type='button';recordsButton.textContent='Records';recordsButton.setAttribute('aria-label','Open NorthLeftChef Records listening room');
 recordsButton.onclick=()=>location.assign('./records/');
 document.getElementById('tools').appendChild(recordsButton);
+const deskButton=document.createElement("button");
+deskButton.textContent="Music calls";
+deskButton.onclick=()=>location.assign("./desk.html");
+document.getElementById("tools").appendChild(deskButton);
 const besutoButton=document.createElement('button');besutoButton.type='button';besutoButton.textContent='NNB';besutoButton.setAttribute('aria-label','Visit No Name Besuto');besutoButton.onclick=()=>{if(confirm('Leave NorthLeftChef and visit No Name Besuto?'))location.assign('https://nonamebesuto.com/');};document.getElementById('tools').appendChild(besutoButton);
 setNLCLighting();
 
 
 // NLC_BUILD_003_2 — Corrected interactive equipment
 const targets=[];
+function hangCall(id,x,z,angle){
+    const canvas=document.createElement('canvas');
+    drawPoster(canvas,id);
+    const map=new THREE.CanvasTexture(canvas);
+    map.colorSpace=THREE.SRGBColorSpace;
+    const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.65,2.2),
+        new THREE.MeshBasicMaterial({map,toneMapped:false}));
+    poster.position.set(x,2.16,z);
+    poster.rotation.y=angle;
+    scene.add(poster);
+    target(poster,id,'','call');
+}
+// Café side of the studio divider.
+box(-.21,2.1,-3.98,.15,1.85,4.6,wood);
+const board=document.createElement('canvas');
+board.width=1200;
+board.height=450;
+const boardArt=board.getContext('2d');
+boardArt.fillStyle='#12232a';
+boardArt.fillRect(0,0,1200,450);
+boardArt.fillStyle='#1bfd9c';
+boardArt.font='bold 84px sans-serif';
+boardArt.fillText('MUSIC CALLS',55,135);
+boardArt.fillStyle='#fff5e3';
+boardArt.font='48px sans-serif';
+boardArt.fillText('Find a brief   /   Pitch a beat',55,240);
+boardArt.fillText('Artist portfolio   +   Business desk',55,350);
+for(const [i,id] of ['rain','night'].entries()){
+  const print=document.createElement('canvas');
+  drawPoster(print,id);
+  boardArt.drawImage(print,785+i*190,30,170,227);
+}
+const paper=new THREE.CanvasTexture(board);
+paper.colorSpace=THREE.SRGBColorSpace;
+const notice=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.65),
+  new THREE.MeshBasicMaterial({map:paper,toneMapped:false}));
+notice.position.set(-.30,2.1,-3.98);
+notice.rotation.y=-Math.PI/2;
+scene.add(notice);
+target(notice,'Music calls','','desk');
+hangCall('rain',-.23,3.3,-Math.PI/2);
+hangCall('night',14.76,-.55,-Math.PI/2);
+
 
 function target(obj,name,info,action){
     obj.userData={name,info,action};
@@ -874,7 +930,7 @@ function target(obj,name,info,action){
 target(
     box(-10,1.3,-2.2,1.8,.8,.7,green),
     'Café Counter',
-    'NorthLeftChef — independent music label. Café service is planned for a later phase.'
+    'NorthLeftChef — independent music label. Café service is planned for a later phase.','merch'
 );
 
 // Café radio
@@ -929,7 +985,7 @@ nlcDesk(4.5,-2.65,3.2,1.55);
 box(4.5,1.17,-2.60,2.14,.19,1.08,nlcCase);
 box(4.5,1.22,-2.055,2.10,.045,.025,nlcNeon.purple);
 for(let row=0;row<4;row++)for(let col=0;col<4;col++){
-  const color=['purple','pink','green','orange'][row];
+  const color=['purple','pink','green','cyan'][row];
   box(3.88+col*.26,1.29,-2.92+row*.22,.215,.055,.18,nlcNeon[color]);
 }
 box(5.23,1.28,-2.91,.48,.03,.25,nlcNeon.green);
@@ -989,11 +1045,11 @@ const recordsCanvas=document.createElement('canvas');recordsCanvas.width=768;rec
 const rc=recordsCanvas.getContext('2d');rc.fillStyle='#100719';rc.fillRect(0,0,768,608);
 rc.strokeStyle=nlcPalette.purple;rc.lineWidth=9;rc.strokeRect(15,15,738,578);
 rc.fillStyle=nlcPalette.pink;rc.font='bold 43px system-ui';rc.textAlign='center';rc.fillText('NORTHLEFTCHEF',384,84);
-rc.fillStyle=nlcPalette.orange;rc.font='bold 71px system-ui';rc.fillText('RECORDS',384,157);
+rc.fillStyle=nlcPalette.green;rc.font='bold 71px system-ui';rc.fillText('RECORDS',384,157);
 rc.fillStyle='#07040c';rc.beginPath();rc.arc(384,329,137,0,Math.PI*2);rc.fill();
 rc.strokeStyle=nlcPalette.purple;rc.lineWidth=5;
 for(const radius of [75,100,129]){rc.beginPath();rc.arc(384,329,radius,0,Math.PI*2);rc.stroke();}
-rc.fillStyle=nlcPalette.orange;rc.beginPath();rc.arc(384,329,52,0,Math.PI*2);rc.fill();
+rc.fillStyle=nlcPalette.green;rc.beginPath();rc.arc(384,329,52,0,Math.PI*2);rc.fill();
 rc.fillStyle='#07040c';rc.beginPath();rc.arc(384,329,8,0,Math.PI*2);rc.fill();
 rc.fillStyle=nlcPalette.green;rc.font='bold 31px system-ui';rc.fillText('LISTENING ROOM',384,517);
 rc.fillStyle='#d9b2f7';rc.font='24px system-ui';rc.fillText('ORIGINAL RELEASES · ACID LOFI',384,561);
@@ -1001,12 +1057,85 @@ const recordsTexture=new THREE.CanvasTexture(recordsCanvas);recordsTexture.color
 const recordsDisplay=new THREE.Mesh(new THREE.PlaneGeometry(2.65,2.1),new THREE.MeshBasicMaterial({map:recordsTexture,toneMapped:false}));
 recordsDisplay.position.set(-11.2,2.18,-6.51);scene.add(recordsDisplay);
 nlcProxy(-11.2,2.18,-6.49,2.8,2.25,.21,'NorthLeftChef Records','Browse original music or prepare private release drafts.','records');
+function recordBin(x,id,accent){
+  const z=-5.85;
+  box(x,.49,z,1.5,.98,1.15,nlcCase);
+  for(let i=0;i<8;i++){
+    const face=z-.45+i*.12;
+    box(x,1.34-i*.035,face,1.24,1.2,.06,i===7?nlcNeon.cyan:i%2?nlcMetal:accent);
+    if(i===7){
+      nlcFaceDisc(x,1.32,face+.04,.45,.025,nlcRubber);
+      nlcFaceDisc(x,1.32,face+.065,.16,.025,accent);
+      nlcFaceDisc(x,1.32,face+.085,.027,.025,nlcCase);
+    }
+  }
+  for(const side of [-1,1])box(x+side*.71,1.11,z,.085,.55,1.15,wood);
+  for(const y of [.78,.99])box(x,y,z+.55,1.48,.17,.09,wood);
+  box(x,.61,z+.59,1.42,.03,.04,accent);
+  nlcEquipmentObstacles.push({x,z,w:1.5,d:1.15});
+  nlcProxy(x,1,z,1.5,2,1.25,id,'','crate');
+}
+recordBin(-13.65,'cafe',nlcNeon.green);
+recordBin(12.3,'studio',nlcNeon.pink);
+// Headphone stand beneath the listening room display.
+box(-11.2,.48,-5.97,2.7,.96,.9,nlcCase);
+box(-11.2,1,-5.97,2.74,.08,.94,wood);
+const band=new THREE.Mesh(new THREE.TorusGeometry(.32,.04,10,36,Math.PI),nlcNeon.green);
+band.position.set(-11.2,1.37,-5.8);
+scene.add(band);
+for(const side of [-1,1])box(-11.2+side*.32,1.23,-5.8,.15,.36,.28,nlcMetal);
+box(-11.2,.84,-5.51,2.45,.03,.045,nlcNeon.green);
+nlcEquipmentObstacles.push({x:-11.2,z:-5.97,w:2.74,d:.94});
+nlcProxy(-11.2,.86,-5.9,2.72,1.72,.96,'Listening station','','pitches');
+// Merchandise display at the café counter.
+box(-10,.46,-2.2,1.84,.92,.74,wood);
+box(-10,1.72,-2.2,1.98,.08,.88,nlcCase);
+box(-10.44,2.09,-2.2,.68,.68,.05,nlcNeon.pink);
+nlcFaceDisc(-10.44,2.09,-2.15,.3,.03,nlcRubber);
+nlcFaceDisc(-10.44,2.09,-2.12,.09,.03,nlcNeon.green);
+for(let j=0;j<3;j++)box(-9.57,1.82+j*.11,-2.2,.58,.1,.46,[nlcNeon.pink,nlcCase,nlcNeon.purple][j]);
+nlcEquipmentObstacles.push({x:-10,z:-2.2,w:1.95,d:.86});
+nlcProxy(-10,1.98,-2.2,1.94,.8,.86,'Merchandise','','merch');
+const bag=goods.map(()=>0);
+function counter(review=false){
+    const total=subtotal(bag);
+    show({name:review?'Review practice order':'NLC merchandise',info:'Demo only · No charge or delivery. Total $'+total});
+    function button(parent,text,fn){
+      const b=document.createElement('button');
+      b.textContent=text;b.onclick=fn;parent.append(b);return b;
+    }
+    goods.forEach(([label,price],i)=>{
+      if(review&&!bag[i])return;
+      const row=document.createElement('div');
+      row.className='product';
+      const title=document.createElement('span');
+      title.textContent=label+' · $'+price+' × '+bag[i];
+      row.append(title);actions.append(row);
+      if(!review){
+        button(row,'−',()=>{bag[i]--;counter()}).disabled=!bag[i];
+        button(row,'+',()=>{bag[i]++;counter()}).disabled=bag[i]>=9;
+      }
+    });
+    if(review){
+      button(actions,'Edit bag',()=>counter());
+      button(actions,'Finish demo',()=>{
+        bag.fill(0);
+        show({name:'Practice complete',info:'Demo total $'+total+'. No payment taken or order placed.'});
+      });
+    }else button(actions,'Review bag',()=>counter(true)).disabled=!total;
+}
 function nlcDeskBlocked(x,z){
   return nlcEquipmentObstacles.some(o=>Math.abs(x-o.x)<o.w/2+.24&&Math.abs(z-o.z)<o.d/2+.24);
 }
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
-function show(t){if(t.action==='records'){location.assign('./records/');return;}if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
+function show(t){
+    if(t.action==='merch')return counter();
+    if(t.action==='crate'){location.assign('./crate.html?bin='+t.name);return;}
+    if(t.action==='pitches'){location.assign('./desk.html#portfolio');return;}
+    if(t.action==='desk'){location.assign('./desk.html');return;}
+    if(t.action==='call'){location.assign('./calls.html?call='+t.name);return;}
+    if(t.action==='records'){location.assign('./records/');return;}if(t.action==='studio'){location.assign('../studio-007/');return;}if(t.action==='dj'){location.assign('../studio-008/dj.html');return;}if(t.action==='radio'){document.exitPointerLock?.();file.click();return;}document.exitPointerLock?.();document.getElementById('panelTitle').textContent=t.name;document.getElementById('panelText').textContent=t.info;actions.replaceChildren();panel.style.display='block';panelOpen=true;}
 document.getElementById('close').onclick=()=>{panel.style.display='none';panelOpen=false};
 
 function nlcNearbyDoor(){
@@ -1035,7 +1164,13 @@ function nlcContext(){
     const t=nlcFacingTarget();
     if(t){
         return {
-            label:t.action==='studio'?'🎹 MAKE BEATS':
+            label:t.action==='merch'?'BROWSE MERCH':
+                  t.action==='crate'?'DIG THROUGH RECORDS':
+                  t.action==='pitches'?'LISTEN TO PITCHES':
+                  t.action==='records'?'OPEN RECORDS':
+                  t.action==='desk'?'MUSIC CALLS':
+                  t.action==='call'?'OPEN MUSIC BRIEF':
+                  t.action==='studio'?'🎹 MAKE BEATS':
                   t.action==='dj'?'🎧 USE DJ DECKS':
                   t.action==='radio'?'🎵 USE RADIO':
                   '☕ CAFÉ COUNTER',
