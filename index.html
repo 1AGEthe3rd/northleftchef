@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NorthLeftChef • Acid Lofi</title><meta name="description" content="NorthLeftChef — independent music label and virtual music studio in Portland's Soul District."><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20400%22%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20fill%3D%22%23030303%22%2F%3E%3Ccircle%20cx%3D%22198%22%20cy%3D%22198%22%20r%3D%22178%22%20stroke%3D%22%2300f5a0%22%20stroke-width%3D%2211%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M93%20108%20L93%20291%20L282%20291%20Z%22%20stroke%3D%22%239400ff%22%20stroke-width%3D%2212%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M200%2037%20L259%20125%20L142%20125%20Z%22%20fill%3D%22%23ff009c%22%2F%3E%3Cellipse%20cx%3D%22197%22%20cy%3D%22212%22%20rx%3D%2278%22%20ry%3D%2279%22%20fill%3D%22%23ff9200%22%2F%3E%3Cellipse%20cx%3D%22241%22%20cy%3D%22182%22%20rx%3D%2213%22%20ry%3D%2212.5%22%20fill%3D%22%23030303%22%2F%3E%3C%2Fsvg%3E"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NorthLeftChef • Acid Lofi</title><meta name="description" content="NorthLeftChef — independent music label and virtual music studio in Portland's Soul District."><link rel="icon" type="image/svg+xml" href="/assets/nlc-acid-lofi-favicon.svg"><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font:600 16px system-ui,sans-serif}canvas{display:block}button,a{font:inherit}button{cursor:pointer;border:2px solid #1bfd9c;border-radius:24px;background:#06170f;color:white;padding:12px 18px;min-height:52px}button:active{background:#1bfd9c;color:#000}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;pointer-events:none}#hud>*{pointer-events:auto}#brand{background:#000d;border:1px solid #1bfd9c;border-radius:18px;padding:12px 16px;color:#1bfd9c;font-size:19px}#tools{display:flex;flex-wrap:wrap;justify-content:end;gap:7px}#tools button{padding:8px 12px;min-height:44px;background:#000d}#hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000e;border:1px solid #1bfd9c;border-radius:18px;padding:10px 16px;text-align:center;max-width:92vw}#crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;pointer-events:none;color:#1bfd9c}#panel{display:none;position:fixed;inset:auto 12px 80px 12px;margin:auto;max-width:480px;background:#050b09f5;border:2px solid #1bfd9c;border-radius:24px;padding:20px;box-shadow:0 0 50px #1bfd9c44}#panel h2{margin:0 0 10px}#panel p{line-height:1.45}#panel .row{display:flex;flex-wrap:wrap;gap:10px}#panel a{display:inline-block;border:2px solid #1bfd9c;border-radius:20px;padding:12px 16px;color:white;text-decoration:none;background:#063321}#panel input{max-width:100%}#mobile{position:fixed;bottom:90px;left:12px;display:none;grid-template-columns:repeat(3,60px);gap:5px}#mobile button{border-radius:18px;min-height:56px;padding:0}#mobile .blank{visibility:hidden}#message{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:#000e;border-radius:16px;padding:8px 15px;display:none;text-align:center}@media(pointer:coarse){#mobile{display:grid}#hint{font-size:13px;bottom:10px}#brand{font-size:15px;padding:9px}#tools button{font-size:13px}#panel{bottom:170px}}
 
 /* NLC_CONSOLE_001 */
@@ -555,7 +555,44 @@ body.nlc-capture #hud,body.nlc-capture #message,body.nlc-capture #crosshair,body
 body.nlc-capture #nlcConsole{opacity:.12}
 #nlcCaptureExit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:10001;opacity:.35}
 #nlcCaptureExit[hidden]{display:none}
-</style></head><body><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">VIRTUAL CAFÉ 001</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button></div></div>
+</style><style>
+#nlcStartup{position:fixed;inset:0;z-index:10000;background:#030303;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
+#nlcStartup[hidden],#nlcStartup button[hidden]{display:none}
+#nlcStartup img{width:min(65vw,300px,42vh);filter:drop-shadow(0 0 18px #9400ff);animation:nlcGlow 3s ease-in-out infinite}
+#nlcStartup strong{font-size:clamp(22px,5vw,38px);color:#fff}
+#nlcStartup progress{accent-color:#1bfd9c;width:min(65vw,280px)}
+@keyframes nlcGlow{50%{filter:drop-shadow(0 0 24px #00f5a0)}}
+@media(prefers-reduced-motion:reduce){#nlcStartup img{animation:none}}
+
+#nlcStartup{isolation:isolate;overflow:hidden;background:linear-gradient(#030005,#210631);gap:7px;padding-bottom:clamp(80px,24vh,180px)}
+#nlcStartup>*:not(.nlcRain):not(.nlcStreet){position:relative;z-index:2}
+#nlcStartup img{width:min(48vw,230px,30vh);animation:nlcSpin 12s linear infinite;will-change:transform;border-radius:50%}
+@keyframes nlcSpin{to{transform:rotate(-360deg)}}
+.nlcSoul{color:#b864ff;font-weight:800;letter-spacing:.16em}.nlcAddress{color:#ffdc65;font-size:clamp(10px,2.6vw,14px);text-shadow:0 0 9px #e7ad37}
+.nlcStreet{position:absolute;z-index:-2;bottom:0;left:0;width:200%;height:clamp(80px,24vh,180px);background:url('/assets/nlc-intro-street.svg') repeat-x left bottom;background-size:auto 100%;animation:nlcScroll 24s linear infinite;will-change:background-position}
+@keyframes nlcScroll{to{background-position:-960px bottom}}
+.nlcRain{position:absolute;z-index:-1;inset:-100px 0 0;pointer-events:none;background-image:repeating-linear-gradient(103deg,transparent 0 35px,#ae43ff55 36px,transparent 37px 71px);mask-image:repeating-linear-gradient(0deg,transparent 0 24px,#000 25px 44px,transparent 45px 67px);animation:nlcRainFall .7s linear infinite;will-change:transform}
+@keyframes nlcRainFall{to{transform:translate(-12px,67px)}}
+@media(prefers-reduced-motion:reduce){#nlcStartup img,.nlcStreet,.nlcRain{animation:none}}
+#nlcConsoleToggle{display:none!important} body:not(.nlc-touch-device) #nlcConsole,body:not(.nlc-touch-device) #mobile{display:none!important} #nlcSpeed{min-width:44px;touch-action:manipulation}
+#nlcStartup.nlcIntroFade{opacity:0;transition:opacity .65s ease;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#nlcStartup.nlcIntroFade{transition:none}}
+</style></head><body><div id="nlcStartup" role="status"><div class="nlcStreet" aria-hidden="true"></div><div class="nlcRain" aria-hidden="true"></div><img id="nlcStartupLogo" alt=""><strong>NorthLeftChef</strong><span class="nlcSoul">SOUL DISTRICT</span><span class="nlcAddress">NE Martin Luther King Jr Blvd<br>Portland, OR</span><span style="color:#b864ff;font-size:11px;letter-spacing:.12em">ACID LOFI RADIO</span><span id="nlcStartupPhase">Preparing the music studio…</span><progress aria-label="Studio startup"></progress><button id="nlcStartupRetry" hidden>Try again</button></div><script>
+document.getElementById('nlcStartupLogo').src='/assets/nlc-acid-lofi-logo.svg';
+const nlcStartupTimer=setTimeout(()=>{document.getElementById('nlcStartupPhase').textContent='Still starting…';document.getElementById('nlcStartupRetry').hidden=false},45000);
+document.getElementById('nlcStartupRetry').onclick=()=>location.reload();
+const nlcIntroStarted=performance.now();
+window.addEventListener('nlc-first-frame',()=>{
+ clearTimeout(nlcStartupTimer);
+ const overlay=document.getElementById('nlcStartup');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.getElementById('nlcStartupPhase').textContent='Studio ready';
+ setTimeout(()=>{
+  overlay.classList.add('nlcIntroFade');
+  setTimeout(()=>{overlay.hidden=true;},reduced?0:650);
+ },Math.max(0,(reduced?0:12000)-(performance.now()-nlcIntroStarted)));
+},{once:true});
+</script><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">RECORD LABEL</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button><button id="nlcView" type="button" aria-label="Switch camera view">3RD</button><button id="nlcSpeed" type="button" aria-label="Playback speed">1×</button></div></div>
 <button id="nlcMenuButton" type="button"
         aria-label="Open NorthLeftChef menu"
         aria-expanded="false">☰</button>
@@ -578,7 +615,7 @@ INTERACT
         <button data-pad="A">A</button>
     </div>
 </div>
-<button id="nlcConsoleToggle">🎮 GAMEPAD</button>
+<button id="nlcConsoleToggle" hidden>GAMEPAD</button>
 
 <button id="nlcSettingsButton" type="button">⚙ CONTROLS</button>
 
@@ -601,13 +638,16 @@ INTERACT
 </div>
 
 <audio id="player" loop></audio><script type="module">
-import {drawPoster} from './calls.mjs';
-import {goods,subtotal} from './floor.mjs';
+
+
 import * as THREE from './vendor/three.module.js';
+import {createMascot} from './nlc-mascot.mjs';
 import { arrivalDoor, crossedParkingDoor, FRONT_LIMIT, parkingDoorAt, parkingDoors, parkingUrl } from './hq1-doorway.mjs';
 import { addInteriorFinish, buildGenevaStorefront } from './geneva-knauls.mjs';
 const scene=new THREE.Scene();scene.background=new THREE.Color('#100919');scene.fog=new THREE.Fog('#100919',36,68);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.position.set(-7,1.65,3);camera.rotation.order='YXZ';
+const mascot=createMascot(THREE,scene);
+const viewCamera=camera.clone();let thirdPerson=true;
 const entryDoor=arrivalDoor(location.search);
 if(entryDoor)camera.position.set(entryDoor.x,1.65,5.8);
 const renderer=new THREE.WebGLRenderer({antialias:true});const nlcMobile=matchMedia('(pointer: coarse)');function nlcRenderRatio(){return Math.min(devicePixelRatio||1,nlcMobile.matches?1.5:2);}renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.prepend(renderer.domElement);
@@ -772,7 +812,7 @@ function updateDJScreen(time){
 }
 
 // NLC ACID LOFI 001 — removable interior art and fluorescent fixtures.
-// Visual approximation of founder's provisional ringless geometric mark.
+// Vector reconstruction of founder's approved ACID LOFI reference.
 // All additions are wall/ceiling mounted; no entrances or movement logic changed.
 const nlcPalette={purple:'#8500ff',pink:'#ff1493',cyan:'#37edff',orange:'#ff9000',green:'#1bfd9c'};
 function nlcGraphic(kind){
@@ -786,12 +826,12 @@ function nlcGraphic(kind){
   }
   function disc(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();}
   if(kind==='logo'){
-    g.save();g.scale(512/400,512/400);g.fillStyle='#030303';g.fillRect(0,0,400,400);
-    g.strokeStyle='#9400ff';g.lineWidth=12;g.lineJoin='round';g.beginPath();g.moveTo(93,108);g.lineTo(93,291);g.lineTo(282,291);g.closePath();g.stroke();
-    tri(200,37,259,125,142,125,'#ff009c');
-    g.fillStyle='#ff9200';g.beginPath();g.ellipse(197,212,78,79,0,0,Math.PI*2);g.fill();
-    g.fillStyle='#030303';g.beginPath();g.ellipse(241,182,13,12.5,0,0,Math.PI*2);g.fill();g.restore();
-  }else if(kind==='northwest'){
+    g.save();g.scale(512/340,512/340);g.fillStyle='#000';g.fillRect(0,0,340,340);
+    g.strokeStyle='#8515ef';g.lineWidth=7;g.beginPath();g.arc(170,170,158,0,Math.PI*2);g.stroke();
+    g.strokeStyle='#86f2ad';g.lineWidth=11;g.lineJoin='round';g.beginPath();g.moveTo(73,78);g.lineTo(73,262);g.lineTo(258,262);g.closePath();g.stroke();
+    tri(172,21,226,100,118,100,'#e83ba9');
+    disc(172,187,82,'#ed2e50');disc(172,187,74,'#f39e36');disc(216,157,12,'#000');g.restore();
+  }else if(kind==='soul-district'){
     disc(374,125,54,p.pink);
     tri(35,362,188,112,343,362,p.purple);
     tri(188,112,146,181,213,150,'#f1e7ff');
@@ -812,12 +852,15 @@ function nlcGraphic(kind){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   return texture;
 }
+const nlcAnimatedArt=[];
+const nlcReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function nlcPoster(kind,x,y,z,rot,w,h){
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:nlcGraphic(kind),toneMapped:false}));
   mesh.position.set(x,y,z);mesh.rotation.y=rot;scene.add(mesh);
+  if(kind!=='logo'){const texture=mesh.material.map;texture.center.set(.5,.5);nlcAnimatedArt.push({mesh,texture,phase:nlcAnimatedArt.length*1.7});}
 }
 nlcPoster('logo',14.84,2.36,2.1,-Math.PI/2,2.7,2.7);
-nlcPoster('northwest',-14.84,2.25,-2.8,Math.PI/2,2.3,2.3);
+nlcPoster('soul-district',-14.84,2.25,-2.8,Math.PI/2,2.3,2.3);
 nlcPoster('sound',-14.84,2.25,2.1,Math.PI/2,2.3,2.3);
 nlcPoster('sound',14.84,2.25,-3.1,-Math.PI/2,2.3,2.3);
 const nlcFluorescents=[];
@@ -871,28 +914,14 @@ const recordsButton=document.createElement('button');
 recordsButton.type='button';recordsButton.textContent='Records';recordsButton.setAttribute('aria-label','Open NorthLeftChef Records listening room');
 recordsButton.onclick=()=>location.assign('./records/');
 document.getElementById('tools').appendChild(recordsButton);
-const deskButton=document.createElement("button");
-deskButton.textContent="Music calls";
-deskButton.onclick=()=>location.assign("./desk.html");
-document.getElementById("tools").appendChild(deskButton);
+
 const besutoButton=document.createElement('button');besutoButton.type='button';besutoButton.textContent='NNB';besutoButton.setAttribute('aria-label','Visit No Name Besuto');besutoButton.onclick=()=>{if(confirm('Leave NorthLeftChef and visit No Name Besuto?'))location.assign('https://nonamebesuto.com/');};document.getElementById('tools').appendChild(besutoButton);
 setNLCLighting();
 
 
 // NLC_BUILD_003_2 — Corrected interactive equipment
 const targets=[];
-function hangCall(id,x,z,angle){
-    const canvas=document.createElement('canvas');
-    drawPoster(canvas,id);
-    const map=new THREE.CanvasTexture(canvas);
-    map.colorSpace=THREE.SRGBColorSpace;
-    const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.65,2.2),
-        new THREE.MeshBasicMaterial({map,toneMapped:false}));
-    poster.position.set(x,2.16,z);
-    poster.rotation.y=angle;
-    scene.add(poster);
-    target(poster,id,'','call');
-}
+
 // Café side of the studio divider.
 box(-.21,2.1,-3.98,.15,1.85,4.6,wood);
 const board=document.createElement('canvas');
@@ -903,16 +932,12 @@ boardArt.fillStyle='#12232a';
 boardArt.fillRect(0,0,1200,450);
 boardArt.fillStyle='#1bfd9c';
 boardArt.font='bold 84px sans-serif';
-boardArt.fillText('MUSIC CALLS',55,135);
+boardArt.fillText('BEAT SUBMISSIONS',55,135);
 boardArt.fillStyle='#fff5e3';
 boardArt.font='48px sans-serif';
-boardArt.fillText('Find a brief   /   Pitch a beat',55,240);
-boardArt.fillText('Artist portfolio   +   Business desk',55,350);
-for(const [i,id] of ['rain','night'].entries()){
-  const print=document.createElement('canvas');
-  drawPoster(print,id);
-  boardArt.drawImage(print,785+i*190,30,170,227);
-}
+boardArt.fillText('OPENING SOON',55,240);
+boardArt.fillText('Independent producers · Original sounds',55,350);
+
 const paper=new THREE.CanvasTexture(board);
 paper.colorSpace=THREE.SRGBColorSpace;
 const notice=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.65),
@@ -920,9 +945,9 @@ const notice=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.65),
 notice.position.set(-.30,2.1,-3.98);
 notice.rotation.y=-Math.PI/2;
 scene.add(notice);
-target(notice,'Music calls','','desk');
-hangCall('rain',-.23,3.3,-Math.PI/2);
-hangCall('night',14.76,-.55,-Math.PI/2);
+target(notice,'Beat submissions','Opening soon. Submissions are not currently accepted.','info');
+
+
 
 
 function target(obj,name,info,action){
@@ -934,7 +959,7 @@ function target(obj,name,info,action){
 target(
     box(-10,1.3,-2.2,1.8,.8,.7,green),
     'Café Counter',
-    'NorthLeftChef — independent music label. Café service is planned for a later phase.','merch'
+    'NorthLeftChef — independent music label.','info'
 );
 
 // Café radio
@@ -1090,51 +1115,14 @@ scene.add(band);
 for(const side of [-1,1])box(-11.2+side*.32,1.23,-5.8,.15,.36,.28,nlcMetal);
 box(-11.2,.84,-5.51,2.45,.03,.045,nlcNeon.green);
 nlcEquipmentObstacles.push({x:-11.2,z:-5.97,w:2.74,d:.94});
-nlcProxy(-11.2,.86,-5.9,2.72,1.72,.96,'Listening station','','pitches');
-// Merchandise display at the café counter.
-box(-10,.46,-2.2,1.84,.92,.74,wood);
-box(-10,1.72,-2.2,1.98,.08,.88,nlcCase);
-box(-10.44,2.09,-2.2,.68,.68,.05,nlcNeon.pink);
-nlcFaceDisc(-10.44,2.09,-2.15,.3,.03,nlcRubber);
-nlcFaceDisc(-10.44,2.09,-2.12,.09,.03,nlcNeon.green);
-for(let j=0;j<3;j++)box(-9.57,1.82+j*.11,-2.2,.58,.1,.46,[nlcNeon.pink,nlcCase,nlcNeon.purple][j]);
-nlcEquipmentObstacles.push({x:-10,z:-2.2,w:1.95,d:.86});
-nlcProxy(-10,1.98,-2.2,1.94,.8,.86,'Merchandise','','merch');
-const bag=goods.map(()=>0);
-function counter(review=false){
-    const total=subtotal(bag);
-    show({name:review?'Review practice order':'NLC merchandise',info:'Demo only · No charge or delivery. Total $'+total});
-    function button(parent,text,fn){
-      const b=document.createElement('button');
-      b.textContent=text;b.onclick=fn;parent.append(b);return b;
-    }
-    goods.forEach(([label,price],i)=>{
-      if(review&&!bag[i])return;
-      const row=document.createElement('div');
-      row.className='product';
-      const title=document.createElement('span');
-      title.textContent=label+' · $'+price+' × '+bag[i];
-      row.append(title);actions.append(row);
-      if(!review){
-        button(row,'−',()=>{bag[i]--;counter()}).disabled=!bag[i];
-        button(row,'+',()=>{bag[i]++;counter()}).disabled=bag[i]>=9;
-      }
-    });
-    if(review){
-      button(actions,'Edit bag',()=>counter());
-      button(actions,'Finish demo',()=>{
-        bag.fill(0);
-        show({name:'Practice complete',info:'Demo total $'+total+'. No payment taken or order placed.'});
-      });
-    }else button(actions,'Review bag',()=>counter(true)).disabled=!total;
-}
+nlcProxy(-11.2,.86,-5.9,2.72,1.72,.96,'Listening station','','records');
 function nlcDeskBlocked(x,z){
   return nlcEquipmentObstacles.some(o=>Math.abs(x-o.x)<o.w/2+.24&&Math.abs(z-o.z)<o.d/2+.24);
 }
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
 function show(t){
-    if(t.action==='merch')return counter();
+
     if(t.action==='crate'){location.assign('./crate.html?bin='+t.name);return;}
     if(t.action==='pitches'){location.assign('./desk.html#portfolio');return;}
     if(t.action==='desk'){location.assign('./desk.html');return;}
@@ -1168,7 +1156,7 @@ function nlcContext(){
     const t=nlcFacingTarget();
     if(t){
         return {
-            label:t.action==='merch'?'BROWSE MERCH':
+            label:
                   t.action==='crate'?'DIG THROUGH RECORDS':
                   t.action==='pitches'?'LISTEN TO PITCHES':
                   t.action==='records'?'OPEN RECORDS':
@@ -1224,10 +1212,35 @@ document.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp
     e.preventDefault();
     nlcInteractNow();
 }if(e.code==='Escape'&&panelOpen)document.getElementById('close').click()});document.addEventListener('keyup',e=>keys[e.code]=false);
-for(const b of document.querySelectorAll('[data-move]')){const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();moveTouch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel'])b.addEventListener(ev,()=>moveTouch[k]=false)}
-let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1){dragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(dragging&&e.touches.length===1){const t=e.touches[0];yaw-=(t.clientX-lastX)*.005;pitch=Math.max(-1.25,Math.min(1.25,pitch-(t.clientY-lastY)*.005));lastX=t.clientX;lastY=t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>dragging=false);
-const file=document.createElement('input');file.type='file';file.accept='audio/*';file.style.display='none';document.body.append(file);const audio=document.getElementById('player');let objectURL=null;file.onchange=()=>{const f=file.files[0];if(!f)return;if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(f);audio.src=objectURL;audio.play().then(()=>document.getElementById('radio').textContent='❚❚ RADIO').catch(()=>{});document.getElementById('panelText').textContent='Playing locally: '+f.name+' (not broadcast to other visitors).'};
-document.getElementById('radio').onclick=()=>{if(!audio.src){file.click();return}if(audio.paused){audio.play();document.getElementById('radio').textContent='❚❚ RADIO'}else{audio.pause();document.getElementById('radio').textContent='▶ RADIO'}};let volume=.7;audio.volume=volume;document.getElementById('sound').onclick=()=>{volume=volume===0?.35:volume===.35?.7:volume===.7?1:0;audio.volume=volume;document.getElementById('sound').textContent='🔊 '+Math.round(volume*100)+'%'};
+for(const b of document.querySelectorAll('[data-move]')){const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();moveTouch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>moveTouch[k]=false)}
+let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1){dragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(dragging&&e.touches.length===1){const t=e.touches[0];yaw-=(t.clientX-lastX)*.005;pitch=Math.max(-1.25,Math.min(1.25,pitch-(t.clientY-lastY)*.005));lastX=t.clientX;lastY=t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>dragging=false);renderer.domElement.addEventListener('touchcancel',()=>dragging=false);
+const file=document.createElement('input');file.type='file';file.accept='audio/*';file.style.display='none';document.body.append(file);const audio=document.getElementById('player');let objectURL=null;file.onchange=()=>{const f=file.files[0];if(!f)return;const previousURL=objectURL;objectURL=URL.createObjectURL(f);audio.src=objectURL;if(previousURL)URL.revokeObjectURL(previousURL);audio.play().then(()=>document.getElementById('radio').textContent='❚❚ RADIO').catch(()=>{});document.getElementById('panelText').textContent='Playing locally: '+f.name+' (not broadcast to other visitors).'};
+const radioButton=document.getElementById('radio');
+const stationURL='./assets/audio/nlc-intro.mp3';
+let radioEnabled=true;
+try{radioEnabled=localStorage.getItem('nlc.radio.enabled')!=='false';}catch{}
+function radioStatus(){radioButton.textContent=audio.paused?'▶ RADIO':'❚❚ RADIO';}
+audio.addEventListener('play',radioStatus);audio.addEventListener('pause',radioStatus);
+let pendingPlay=null;
+async function startStation(){if(pendingPlay)return pendingPlay;if(!audio.getAttribute('src'))audio.src=stationURL;pendingPlay=audio.play().catch(()=>{radioStatus();}).finally(()=>{pendingPlay=null;});return pendingPlay;}
+radioButton.onclick=()=>{radioEnabled=audio.paused;try{localStorage.setItem('nlc.radio.enabled',String(radioEnabled));}catch{}if(radioEnabled){if(audio.error)audio.load();startStation();}else audio.pause();};
+function unlockRadio(event){if(event.target.closest?.('#radio,#nlcStation'))return;if(radioEnabled&&audio.paused&&!audio.error)startStation();}
+document.addEventListener('pointerdown',unlockRadio);
+document.addEventListener('keydown',unlockRadio);
+let volume=.7;try{const saved=localStorage.getItem('nlc.radio.volume');if(saved!==null&&Number.isFinite(Number(saved)))volume=Math.max(0,Math.min(1,Number(saved)));}catch{}audio.volume=volume;document.getElementById('sound').textContent='🔊 '+Math.round(volume*100)+'%';
+const personalMusic=document.createElement('button');personalMusic.type='button';personalMusic.textContent='MY MUSIC';personalMusic.onclick=()=>file.click();document.getElementById('tools').append(personalMusic);
+const stationButton=document.createElement('button');stationButton.id='nlcStation';stationButton.type='button';stationButton.textContent='ACID LOFI';stationButton.onclick=()=>{
+ audio.pause();const previous=objectURL;objectURL=null;audio.src=stationURL;
+ if(previous)URL.revokeObjectURL(previous);
+ radioEnabled=true;try{localStorage.setItem('nlc.radio.enabled','true');}catch{}
+ audio.play().catch(radioStatus);
+ document.getElementById('panelText').textContent='Acid Lofi Radio';
+};document.getElementById('tools').append(stationButton);
+audio.addEventListener('error',()=>{radioStatus();radioButton.title='Track unavailable — choose MY MUSIC or retry radio';});
+audio.addEventListener('playing',()=>{radioButton.title='Acid Lofi Radio';});
+window.addEventListener('pagehide',event=>{if(!event.persisted&&objectURL){audio.pause();audio.removeAttribute('src');audio.load();URL.revokeObjectURL(objectURL);objectURL=null;}});
+if(radioEnabled)startStation();
+const speedOptions=[1,.85,.7,1.15];let speedIndex=0;try{const saved=Number(localStorage.getItem('nlc.radio.speedIndex'));if(Number.isInteger(saved)&&saved>=0&&saved<speedOptions.length)speedIndex=saved;}catch{}audio.playbackRate=speedOptions[speedIndex];audio.preservesPitch=false;document.getElementById('nlcSpeed').textContent=speedOptions[speedIndex]+'×';document.getElementById('nlcSpeed').onclick=()=>{speedIndex=(speedIndex+1)%speedOptions.length;try{localStorage.setItem('nlc.radio.speedIndex',String(speedIndex));}catch{}audio.playbackRate=speedOptions[speedIndex];audio.preservesPitch=false;document.getElementById('nlcSpeed').textContent=speedOptions[speedIndex]+'×';};document.getElementById('sound').onclick=()=>{volume=volume===0?.35:volume===.35?.7:volume===.7?1:0;audio.volume=volume;try{localStorage.setItem('nlc.radio.volume',String(volume));}catch{}document.getElementById('sound').textContent='🔊 '+Math.round(volume*100)+'%'};
 
 
 // NLC Console input adapter
@@ -1243,7 +1256,7 @@ const nlcConsole=document.getElementById('nlcConsole');
 const nlcConsoleToggle=document.getElementById('nlcConsoleToggle');
 
 const nlcPointerResets=new Set();
-function resetNLCPointers(){for(const reset of nlcPointerResets)reset();nlcPad.move={x:0,y:0};nlcPad.look={x:0,y:0};nlcPad.buttons={};}
+function resetNLCPointers(){keys={};for(const k of Object.keys(moveTouch))moveTouch[k]=false;dragging=false;for(const reset of nlcPointerResets)reset();nlcPad.move={x:0,y:0};nlcPad.look={x:0,y:0};nlcPad.buttons={};}
 function setNLCConsole(visible){
     resetNLCPointers();
     nlcConsole.hidden=!visible;
@@ -1260,7 +1273,9 @@ nlcConsoleToggle.addEventListener('click',()=>{
     setNLCConsole(nlcConsole.hidden);
 });
 
-setNLCConsole(true);
+const nlcTouchCapability=matchMedia('(any-pointer: coarse)');
+function syncNLCTouchControls(){const touch=(navigator.maxTouchPoints||0)>0||nlcTouchCapability.matches;setNLCConsole(touch);document.body.classList.toggle('nlc-touch-device',touch);}
+syncNLCTouchControls();nlcTouchCapability.addEventListener?.('change',syncNLCTouchControls);
 
 // NLC_MOBILE_003_4 — Adjustable controls
 
@@ -1485,15 +1500,37 @@ function nlcReadControls(dt){
 window.addEventListener('blur',resetNLCPointers);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetNLCPointers();});
 
-const clock=new THREE.Clock();let nlcLastDJFrame=-Infinity;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(document.hidden)return;const nlcInput=nlcReadControls(dt);camera.rotation.set(pitch,yaw,0,'YXZ');
+document.getElementById('nlcView').onclick=()=>{thirdPerson=!thirdPerson;document.getElementById('nlcView').textContent=thirdPerson?'3RD':'FPS';};
+const priorPosition=camera.position.clone();
+const cameraTarget=new THREE.Vector3();
+const cameraOffset=new THREE.Vector3();
+const clock=new THREE.Clock();let nlcLastDJFrame=-Infinity,nlcFirstFrame=false;
+let nlcFrame=0,nlcContextLost=false;
+const nlcRecovery=document.createElement('div');
+nlcRecovery.setAttribute('role','status');nlcRecovery.hidden=true;
+nlcRecovery.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10001;background:#111;color:white;padding:12px;border-radius:8px;text-align:center';
+document.body.append(nlcRecovery);
+function suspendNLCFrame(){if(nlcFrame)cancelAnimationFrame(nlcFrame);nlcFrame=0;resetNLCPointers();}
+function resumeNLCFrame(){if(nlcFrame||document.hidden||nlcContextLost)return;clock.getDelta();nlcFrame=requestAnimationFrame(animate);}
+renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();nlcContextLost=true;suspendNLCFrame();nlcRecovery.textContent='Graphics interrupted. Waiting for recovery…';nlcRecovery.hidden=false;});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{nlcContextLost=false;nlcRecovery.hidden=true;resumeNLCFrame();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendNLCFrame();else resumeNLCFrame();});
+window.addEventListener('pagehide',suspendNLCFrame);
+window.addEventListener('pageshow',resumeNLCFrame);
+function animate(){nlcFrame=0;if(document.hidden||nlcContextLost)return;nlcFrame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const nlcInput=nlcReadControls(dt);camera.rotation.set(pitch,yaw,0,'YXZ');
 if (!Number.isFinite(camera.position.x) ||
     !Number.isFinite(camera.position.y) ||
     !Number.isFinite(camera.position.z)) {
   camera.position.set(-7,1.65,3);
-}if(!panelOpen){const fw=Number(keys.KeyW||keys.ArrowUp||moveTouch.forward)-Number(keys.KeyS||keys.ArrowDown||moveTouch.back),side=Number(keys.KeyD||keys.ArrowRight||moveTouch.right)-Number(keys.KeyA||keys.ArrowLeft||moveTouch.left);const speed=(keys.ShiftLeft||keys.ShiftRight||nlcInput.sprint?6:4.2)*dt;
-const combinedForward=Math.max(-1,Math.min(1,fw+nlcInput.forward));
-const combinedSide=Math.max(-1,Math.min(1,side+nlcInput.side));let dx=(Math.sin(yaw)*-combinedForward+Math.cos(yaw)*combinedSide)*speed,dz=(-Math.cos(yaw)*combinedForward-Math.sin(yaw)*combinedSide)*speed;const nx=camera.position.x+dx,nz=camera.position.z+dz;const crossedDoor = crossedParkingDoor(camera.position.x,camera.position.z,nx,nz);
+}if(!panelOpen&&document.getElementById('nlcStartup').hidden){const fw=Number(keys.KeyW||keys.ArrowUp||moveTouch.forward)-Number(keys.KeyS||keys.ArrowDown||moveTouch.back),side=Number(keys.KeyD||keys.ArrowRight||moveTouch.right)-Number(keys.KeyA||keys.ArrowLeft||moveTouch.left);const speed=(keys.ShiftLeft||keys.ShiftRight||nlcInput.sprint?6:4.2)*dt;
+let combinedForward=Math.max(-1,Math.min(1,fw+nlcInput.forward));
+let combinedSide=Math.max(-1,Math.min(1,side+nlcInput.side));const inputMagnitude=Math.max(1,Math.hypot(combinedForward,combinedSide));combinedForward/=inputMagnitude;combinedSide/=inputMagnitude;let dx=(Math.sin(yaw)*-combinedForward+Math.cos(yaw)*combinedSide)*speed,dz=(-Math.cos(yaw)*combinedForward-Math.sin(yaw)*combinedSide)*speed;const nx=camera.position.x+dx,nz=camera.position.z+dz;const crossedDoor = crossedParkingDoor(camera.position.x,camera.position.z,nx,nz);
 if (crossedDoor) { location.assign(parkingUrl(crossedDoor.id)); return; }
-const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();const now=performance.now();if(now-nlcLastDJFrame>=100){nlcLastDJFrame=now;updateDJScreen(now/1000);}renderer.render(scene,camera);
-}animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight)});
+const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();const now=performance.now();if(now-nlcLastDJFrame>=100){nlcLastDJFrame=now;updateDJScreen(now/1000);
+for(const {mesh,texture,phase} of nlcAnimatedArt){const t=nlcReducedMotion.matches?0:now*.00045+phase;texture.rotation=nlcReducedMotion.matches?0:Math.sin(t)*.025;const zoom=nlcReducedMotion.matches?1:.94+.025*Math.sin(t*1.3);texture.repeat.set(zoom,zoom);mesh.material.color.setRGB(1,.94+.06*Math.cos(t),.94+.06*Math.sin(t));}}const travelSpeed=Math.hypot(camera.position.x-priorPosition.x,camera.position.z-priorPosition.z)/Math.max(dt,.001);priorPosition.copy(camera.position);
+mascot.root.position.set(camera.position.x,0,camera.position.z);mascot.root.visible=thirdPerson;mascot.update(dt,travelSpeed,yaw);
+viewCamera.copy(camera);if(thirdPerson){cameraTarget.set(camera.position.x,1.45,camera.position.z);cameraOffset.set(Math.sin(yaw)*2.7,.85,Math.cos(yaw)*2.7);let fraction=1;for(let i=1;i<=12;i++){const f=i/12,x=cameraTarget.x+cameraOffset.x*f,z=cameraTarget.z+cameraOffset.z*f;if(Math.abs(x)>14.45||z< -6.45||z>FRONT_LIMIT-.1||(Math.abs(x)<.35&&(Math.abs(z)>1.05||!nlcDoorOpen))||nlcDeskBlocked(x,z)){fraction=Math.max(.08,(i-1)/12);break;}}viewCamera.position.copy(cameraTarget).addScaledVector(cameraOffset,fraction);viewCamera.lookAt(cameraTarget);}
+renderer.render(scene,thirdPerson?viewCamera:camera);
+if(!nlcFirstFrame){nlcFirstFrame=true;window.dispatchEvent(new Event('nlc-first-frame'));}
+}resumeNLCFrame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
