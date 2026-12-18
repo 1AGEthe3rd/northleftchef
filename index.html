@@ -1214,22 +1214,26 @@ document.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp
 }if(e.code==='Escape'&&panelOpen)document.getElementById('close').click()});document.addEventListener('keyup',e=>keys[e.code]=false);
 for(const b of document.querySelectorAll('[data-move]')){const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();moveTouch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>moveTouch[k]=false)}
 let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1){dragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(dragging&&e.touches.length===1){const t=e.touches[0];yaw-=(t.clientX-lastX)*.005;pitch=Math.max(-1.25,Math.min(1.25,pitch-(t.clientY-lastY)*.005));lastX=t.clientX;lastY=t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>dragging=false);renderer.domElement.addEventListener('touchcancel',()=>dragging=false);
-const file=document.createElement('input');file.type='file';file.accept='audio/*';file.style.display='none';document.body.append(file);const audio=document.getElementById('player');let objectURL=null;file.onchange=()=>{const f=file.files[0];if(!f)return;if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(f);audio.src=objectURL;audio.play().then(()=>document.getElementById('radio').textContent='❚❚ RADIO').catch(()=>{});document.getElementById('panelText').textContent='Playing locally: '+f.name+' (not broadcast to other visitors).'};
+const file=document.createElement('input');file.type='file';file.accept='audio/*';file.style.display='none';document.body.append(file);const audio=document.getElementById('player');let objectURL=null;file.onchange=()=>{const f=file.files[0];if(!f)return;const previousURL=objectURL;objectURL=URL.createObjectURL(f);audio.src=objectURL;if(previousURL)URL.revokeObjectURL(previousURL);audio.play().then(()=>document.getElementById('radio').textContent='❚❚ RADIO').catch(()=>{});document.getElementById('panelText').textContent='Playing locally: '+f.name+' (not broadcast to other visitors).'};
 const radioButton=document.getElementById('radio');
 const stationURL='./assets/audio/nlc-intro.mp3';
 let radioEnabled=true;
 try{radioEnabled=localStorage.getItem('nlc.radio.enabled')!=='false';}catch{}
 function radioStatus(){radioButton.textContent=audio.paused?'▶ RADIO':'❚❚ RADIO';}
 audio.addEventListener('play',radioStatus);audio.addEventListener('pause',radioStatus);
-async function startStation(){if(!audio.getAttribute('src'))audio.src=stationURL;try{await audio.play();}catch{radioStatus();}}
+let pendingPlay=null;
+async function startStation(){if(pendingPlay)return pendingPlay;if(!audio.getAttribute('src'))audio.src=stationURL;pendingPlay=audio.play().catch(()=>{radioStatus();}).finally(()=>{pendingPlay=null;});return pendingPlay;}
 radioButton.onclick=()=>{radioEnabled=audio.paused;try{localStorage.setItem('nlc.radio.enabled',String(radioEnabled));}catch{}if(radioEnabled)startStation();else audio.pause();};
-function unlockRadio(){if(radioEnabled&&audio.paused)startStation();}
+function unlockRadio(event){if(event.target.closest?.('#radio'))return;if(radioEnabled&&audio.paused)startStation();}
 document.addEventListener('pointerdown',unlockRadio,{once:true});
 document.addEventListener('keydown',unlockRadio,{once:true});
-let volume=.7;audio.volume=volume;
+let volume=.7;try{const saved=localStorage.getItem('nlc.radio.volume');if(saved!==null&&Number.isFinite(Number(saved)))volume=Math.max(0,Math.min(1,Number(saved)));}catch{}audio.volume=volume;document.getElementById('sound').textContent='🔊 '+Math.round(volume*100)+'%';
 const personalMusic=document.createElement('button');personalMusic.type='button';personalMusic.textContent='MY MUSIC';personalMusic.onclick=()=>file.click();document.getElementById('tools').append(personalMusic);
+audio.addEventListener('error',()=>{radioStatus();radioButton.title='Track unavailable — choose MY MUSIC or retry radio';});
+audio.addEventListener('playing',()=>{radioButton.title='Acid Lofi Radio';});
+window.addEventListener('pagehide',event=>{if(!event.persisted&&objectURL){audio.pause();audio.removeAttribute('src');audio.load();URL.revokeObjectURL(objectURL);objectURL=null;}});
 if(radioEnabled)startStation();
-const speedOptions=[1,.85,.7,1.15];let speedIndex=0;document.getElementById('nlcSpeed').onclick=()=>{speedIndex=(speedIndex+1)%speedOptions.length;audio.playbackRate=speedOptions[speedIndex];audio.preservesPitch=false;document.getElementById('nlcSpeed').textContent=speedOptions[speedIndex]+'×';};document.getElementById('sound').onclick=()=>{volume=volume===0?.35:volume===.35?.7:volume===.7?1:0;audio.volume=volume;document.getElementById('sound').textContent='🔊 '+Math.round(volume*100)+'%'};
+const speedOptions=[1,.85,.7,1.15];let speedIndex=0;document.getElementById('nlcSpeed').onclick=()=>{speedIndex=(speedIndex+1)%speedOptions.length;audio.playbackRate=speedOptions[speedIndex];audio.preservesPitch=false;document.getElementById('nlcSpeed').textContent=speedOptions[speedIndex]+'×';};document.getElementById('sound').onclick=()=>{volume=volume===0?.35:volume===.35?.7:volume===.7?1:0;audio.volume=volume;try{localStorage.setItem('nlc.radio.volume',String(volume));}catch{}document.getElementById('sound').textContent='🔊 '+Math.round(volume*100)+'%'};
 
 
 // NLC Console input adapter
