@@ -580,7 +580,7 @@ document.getElementById('nlcStartupLogo').src='/assets/nlc-acid-lofi-logo.svg';
 const nlcStartupTimer=setTimeout(()=>{document.getElementById('nlcStartupPhase').textContent='Still starting…';document.getElementById('nlcStartupRetry').hidden=false},45000);
 document.getElementById('nlcStartupRetry').onclick=()=>location.reload();
 window.addEventListener('nlc-first-frame',()=>{clearTimeout(nlcStartupTimer);document.getElementById('nlcStartup').hidden=true},{once:true});
-</script><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">RECORD LABEL</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button><button id="nlcSpeed" type="button" aria-label="Playback speed">1×</button></div></div>
+</script><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">RECORD LABEL</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button><button id="nlcView" type="button" aria-label="Switch camera view">3RD</button><button id="nlcSpeed" type="button" aria-label="Playback speed">1×</button></div></div>
 <button id="nlcMenuButton" type="button"
         aria-label="Open NorthLeftChef menu"
         aria-expanded="false">☰</button>
@@ -629,10 +629,13 @@ INTERACT
 
 
 import * as THREE from './vendor/three.module.js';
+import {createMascot} from './nlc-mascot.mjs';
 import { arrivalDoor, crossedParkingDoor, FRONT_LIMIT, parkingDoorAt, parkingDoors, parkingUrl } from './hq1-doorway.mjs';
 import { addInteriorFinish, buildGenevaStorefront } from './geneva-knauls.mjs';
 const scene=new THREE.Scene();scene.background=new THREE.Color('#100919');scene.fog=new THREE.Fog('#100919',36,68);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.position.set(-7,1.65,3);camera.rotation.order='YXZ';
+const mascot=createMascot(THREE,scene);
+const viewCamera=camera.clone();let thirdPerson=true;
 const entryDoor=arrivalDoor(location.search);
 if(entryDoor)camera.position.set(entryDoor.x,1.65,5.8);
 const renderer=new THREE.WebGLRenderer({antialias:true});const nlcMobile=matchMedia('(pointer: coarse)');function nlcRenderRatio(){return Math.min(devicePixelRatio||1,nlcMobile.matches?1.5:2);}renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.prepend(renderer.domElement);
@@ -1456,6 +1459,8 @@ function nlcReadControls(dt){
 window.addEventListener('blur',resetNLCPointers);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetNLCPointers();});
 
+document.getElementById('nlcView').onclick=()=>{thirdPerson=!thirdPerson;document.getElementById('nlcView').textContent=thirdPerson?'3RD':'FPS';};
+const priorPosition=camera.position.clone();
 const clock=new THREE.Clock();let nlcLastDJFrame=-Infinity;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(document.hidden)return;const nlcInput=nlcReadControls(dt);camera.rotation.set(pitch,yaw,0,'YXZ');
 if (!Number.isFinite(camera.position.x) ||
     !Number.isFinite(camera.position.y) ||
@@ -1465,7 +1470,10 @@ if (!Number.isFinite(camera.position.x) ||
 const combinedForward=Math.max(-1,Math.min(1,fw+nlcInput.forward));
 const combinedSide=Math.max(-1,Math.min(1,side+nlcInput.side));let dx=(Math.sin(yaw)*-combinedForward+Math.cos(yaw)*combinedSide)*speed,dz=(-Math.cos(yaw)*combinedForward-Math.sin(yaw)*combinedSide)*speed;const nx=camera.position.x+dx,nz=camera.position.z+dz;const crossedDoor = crossedParkingDoor(camera.position.x,camera.position.z,nx,nz);
 if (crossedDoor) { location.assign(parkingUrl(crossedDoor.id)); return; }
-const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();const now=performance.now();if(now-nlcLastDJFrame>=100){nlcLastDJFrame=now;updateDJScreen(now/1000);}renderer.render(scene,camera);
+const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();const now=performance.now();if(now-nlcLastDJFrame>=100){nlcLastDJFrame=now;updateDJScreen(now/1000);}const travelSpeed=Math.hypot(camera.position.x-priorPosition.x,camera.position.z-priorPosition.z)/Math.max(dt,.001);priorPosition.copy(camera.position);
+mascot.root.position.set(camera.position.x,0,camera.position.z);mascot.root.visible=thirdPerson;mascot.update(dt,travelSpeed,yaw);
+viewCamera.copy(camera);if(thirdPerson){viewCamera.position.x+=Math.sin(yaw)*2.7;viewCamera.position.z+=Math.cos(yaw)*2.7;viewCamera.position.y+=.65;viewCamera.lookAt(camera.position.x,1.45,camera.position.z);}
+renderer.render(scene,thirdPerson?viewCamera:camera);
 if(!document.getElementById('nlcStartup').hidden)window.dispatchEvent(new Event('nlc-first-frame'));
 }animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
