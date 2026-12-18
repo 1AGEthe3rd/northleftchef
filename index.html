@@ -1489,19 +1489,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetNLCPoi
 
 document.getElementById('nlcView').onclick=()=>{thirdPerson=!thirdPerson;document.getElementById('nlcView').textContent=thirdPerson?'3RD':'FPS';};
 const priorPosition=camera.position.clone();
+const cameraTarget=new THREE.Vector3();
+const cameraOffset=new THREE.Vector3();
 const clock=new THREE.Clock();let nlcLastDJFrame=-Infinity,nlcFirstFrame=false;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(document.hidden)return;const nlcInput=nlcReadControls(dt);camera.rotation.set(pitch,yaw,0,'YXZ');
 if (!Number.isFinite(camera.position.x) ||
     !Number.isFinite(camera.position.y) ||
     !Number.isFinite(camera.position.z)) {
   camera.position.set(-7,1.65,3);
 }if(!panelOpen&&document.getElementById('nlcStartup').hidden){const fw=Number(keys.KeyW||keys.ArrowUp||moveTouch.forward)-Number(keys.KeyS||keys.ArrowDown||moveTouch.back),side=Number(keys.KeyD||keys.ArrowRight||moveTouch.right)-Number(keys.KeyA||keys.ArrowLeft||moveTouch.left);const speed=(keys.ShiftLeft||keys.ShiftRight||nlcInput.sprint?6:4.2)*dt;
-const combinedForward=Math.max(-1,Math.min(1,fw+nlcInput.forward));
-const combinedSide=Math.max(-1,Math.min(1,side+nlcInput.side));let dx=(Math.sin(yaw)*-combinedForward+Math.cos(yaw)*combinedSide)*speed,dz=(-Math.cos(yaw)*combinedForward-Math.sin(yaw)*combinedSide)*speed;const nx=camera.position.x+dx,nz=camera.position.z+dz;const crossedDoor = crossedParkingDoor(camera.position.x,camera.position.z,nx,nz);
+let combinedForward=Math.max(-1,Math.min(1,fw+nlcInput.forward));
+let combinedSide=Math.max(-1,Math.min(1,side+nlcInput.side));const inputMagnitude=Math.max(1,Math.hypot(combinedForward,combinedSide));combinedForward/=inputMagnitude;combinedSide/=inputMagnitude;let dx=(Math.sin(yaw)*-combinedForward+Math.cos(yaw)*combinedSide)*speed,dz=(-Math.cos(yaw)*combinedForward-Math.sin(yaw)*combinedSide)*speed;const nx=camera.position.x+dx,nz=camera.position.z+dz;const crossedDoor = crossedParkingDoor(camera.position.x,camera.position.z,nx,nz);
 if (crossedDoor) { location.assign(parkingUrl(crossedDoor.id)); return; }
 const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();const now=performance.now();if(now-nlcLastDJFrame>=100){nlcLastDJFrame=now;updateDJScreen(now/1000);
 for(const {mesh,texture,phase} of nlcAnimatedArt){const t=nlcReducedMotion.matches?0:now*.00045+phase;texture.rotation=nlcReducedMotion.matches?0:Math.sin(t)*.025;const zoom=nlcReducedMotion.matches?1:.94+.025*Math.sin(t*1.3);texture.repeat.set(zoom,zoom);mesh.material.color.setRGB(1,.94+.06*Math.cos(t),.94+.06*Math.sin(t));}}const travelSpeed=Math.hypot(camera.position.x-priorPosition.x,camera.position.z-priorPosition.z)/Math.max(dt,.001);priorPosition.copy(camera.position);
 mascot.root.position.set(camera.position.x,0,camera.position.z);mascot.root.visible=thirdPerson;mascot.update(dt,travelSpeed,yaw);
-viewCamera.copy(camera);if(thirdPerson){viewCamera.position.x+=Math.sin(yaw)*2.7;viewCamera.position.z+=Math.cos(yaw)*2.7;viewCamera.position.y+=.65;viewCamera.lookAt(camera.position.x,1.45,camera.position.z);}
+viewCamera.copy(camera);if(thirdPerson){cameraTarget.set(camera.position.x,1.45,camera.position.z);cameraOffset.set(Math.sin(yaw)*2.7,.85,Math.cos(yaw)*2.7);let fraction=1;for(let i=1;i<=12;i++){const f=i/12,x=cameraTarget.x+cameraOffset.x*f,z=cameraTarget.z+cameraOffset.z*f;if(Math.abs(x)>14.45||z< -6.45||z>FRONT_LIMIT-.1||(Math.abs(x)<.35&&(Math.abs(z)>1.05||!nlcDoorOpen))||nlcDeskBlocked(x,z)){fraction=Math.max(.08,(i-1)/12);break;}}viewCamera.position.copy(cameraTarget).addScaledVector(cameraOffset,fraction);viewCamera.lookAt(cameraTarget);}
 renderer.render(scene,thirdPerson?viewCamera:camera);
 if(!nlcFirstFrame){nlcFirstFrame=true;window.dispatchEvent(new Event('nlc-first-frame'));}
 }animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight)});
