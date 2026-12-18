@@ -1223,12 +1223,19 @@ function radioStatus(){radioButton.textContent=audio.paused?'▶ RADIO':'❚❚ 
 audio.addEventListener('play',radioStatus);audio.addEventListener('pause',radioStatus);
 let pendingPlay=null;
 async function startStation(){if(pendingPlay)return pendingPlay;if(!audio.getAttribute('src'))audio.src=stationURL;pendingPlay=audio.play().catch(()=>{radioStatus();}).finally(()=>{pendingPlay=null;});return pendingPlay;}
-radioButton.onclick=()=>{radioEnabled=audio.paused;try{localStorage.setItem('nlc.radio.enabled',String(radioEnabled));}catch{}if(radioEnabled)startStation();else audio.pause();};
-function unlockRadio(event){if(event.target.closest?.('#radio'))return;if(radioEnabled&&audio.paused)startStation();}
-document.addEventListener('pointerdown',unlockRadio,{once:true});
-document.addEventListener('keydown',unlockRadio,{once:true});
+radioButton.onclick=()=>{radioEnabled=audio.paused;try{localStorage.setItem('nlc.radio.enabled',String(radioEnabled));}catch{}if(radioEnabled){if(audio.error)audio.load();startStation();}else audio.pause();};
+function unlockRadio(event){if(event.target.closest?.('#radio,#nlcStation'))return;if(radioEnabled&&audio.paused&&!audio.error)startStation();}
+document.addEventListener('pointerdown',unlockRadio);
+document.addEventListener('keydown',unlockRadio);
 let volume=.7;try{const saved=localStorage.getItem('nlc.radio.volume');if(saved!==null&&Number.isFinite(Number(saved)))volume=Math.max(0,Math.min(1,Number(saved)));}catch{}audio.volume=volume;document.getElementById('sound').textContent='🔊 '+Math.round(volume*100)+'%';
 const personalMusic=document.createElement('button');personalMusic.type='button';personalMusic.textContent='MY MUSIC';personalMusic.onclick=()=>file.click();document.getElementById('tools').append(personalMusic);
+const stationButton=document.createElement('button');stationButton.id='nlcStation';stationButton.type='button';stationButton.textContent='ACID LOFI';stationButton.onclick=()=>{
+ audio.pause();const previous=objectURL;objectURL=null;audio.src=stationURL;
+ if(previous)URL.revokeObjectURL(previous);
+ radioEnabled=true;try{localStorage.setItem('nlc.radio.enabled','true');}catch{}
+ audio.play().catch(radioStatus);
+ document.getElementById('panelText').textContent='Acid Lofi Radio';
+};document.getElementById('tools').append(stationButton);
 audio.addEventListener('error',()=>{radioStatus();radioButton.title='Track unavailable — choose MY MUSIC or retry radio';});
 audio.addEventListener('playing',()=>{radioButton.title='Acid Lofi Radio';});
 window.addEventListener('pagehide',event=>{if(!event.persisted&&objectURL){audio.pause();audio.removeAttribute('src');audio.load();URL.revokeObjectURL(objectURL);objectURL=null;}});
