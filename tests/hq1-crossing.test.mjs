@@ -12,7 +12,7 @@ for (const door of parkingDoors) {
     assert.equal(crossedParkingDoor(door.x,6.49,door.x,6.495),null);
     assert.equal(crossedParkingDoor(door.x,6.5,door.x,6.49),null);
     const url=new URL(parkingUrl(door.id));
-    assert.equal(url.origin,'https://1age.space');
+    assert.equal(url.origin,'https://northleftchef.com');
     assert.equal(url.searchParams.get('return'),'hq1-northleftchef');
     assert.equal(url.searchParams.get('door'),door.id);
     assert.equal(arrivalDoor('?from=hq1&venue=hq1-northleftchef&door='+door.id)?.id,door.id);
