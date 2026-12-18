@@ -563,7 +563,18 @@ body.nlc-capture #nlcConsole{opacity:.12}
 #nlcStartup progress{accent-color:#1bfd9c;width:min(65vw,280px)}
 @keyframes nlcGlow{50%{filter:drop-shadow(0 0 24px #00f5a0)}}
 @media(prefers-reduced-motion:reduce){#nlcStartup img{animation:none}}
-</style></head><body><div id="nlcStartup" role="status"><img id="nlcStartupLogo" alt=""><strong>NorthLeftChef</strong><span style="color:#8515ef;font-weight:800;letter-spacing:.08em">ACID LOFI</span><span id="nlcStartupPhase">Preparing the music studio…</span><progress aria-label="Studio startup"></progress><button id="nlcStartupRetry" hidden>Try again</button></div><script>
+
+#nlcStartup{isolation:isolate;overflow:hidden;background:linear-gradient(#030005,#210631);gap:7px;padding-bottom:clamp(80px,24vh,180px)}
+#nlcStartup>*:not(.nlcRain):not(.nlcStreet){position:relative;z-index:2}
+#nlcStartup img{width:min(48vw,230px,30vh);animation:nlcSpin 12s linear infinite;will-change:transform;border-radius:50%}
+@keyframes nlcSpin{to{transform:rotate(-360deg)}}
+.nlcSoul{color:#b864ff;font-weight:800;letter-spacing:.16em}.nlcAddress{color:#ffdc65;font-size:clamp(10px,2.6vw,14px);text-shadow:0 0 9px #e7ad37}
+.nlcStreet{position:absolute;z-index:-2;bottom:0;left:0;width:200%;height:clamp(80px,24vh,180px);background:url('/assets/nlc-intro-street.svg') repeat-x left bottom;background-size:auto 100%;animation:nlcScroll 24s linear infinite;will-change:background-position}
+@keyframes nlcScroll{to{background-position:-960px bottom}}
+.nlcRain{position:absolute;z-index:-1;inset:-100px 0 0;pointer-events:none;background-image:repeating-linear-gradient(103deg,transparent 0 35px,#ae43ff55 36px,transparent 37px 71px);mask-image:repeating-linear-gradient(0deg,transparent 0 24px,#000 25px 44px,transparent 45px 67px);animation:nlcRainFall .7s linear infinite;will-change:transform}
+@keyframes nlcRainFall{to{transform:translate(-12px,67px)}}
+@media(prefers-reduced-motion:reduce){#nlcStartup img,.nlcStreet,.nlcRain{animation:none}}
+</style></head><body><div id="nlcStartup" role="status"><div class="nlcStreet" aria-hidden="true"></div><div class="nlcRain" aria-hidden="true"></div><img id="nlcStartupLogo" alt=""><strong>NorthLeftChef</strong><span class="nlcSoul">SOUL DISTRICT</span><span class="nlcAddress">NE Martin Luther King Jr Blvd<br>Portland, OR</span><span style="color:#b864ff;font-size:11px;letter-spacing:.12em">ACID LOFI RADIO</span><span id="nlcStartupPhase">Preparing the music studio…</span><progress aria-label="Studio startup"></progress><button id="nlcStartupRetry" hidden>Try again</button></div><script>
 document.getElementById('nlcStartupLogo').src='/assets/nlc-acid-lofi-logo.svg';
 const nlcStartupTimer=setTimeout(()=>{document.getElementById('nlcStartupPhase').textContent='Still starting…';document.getElementById('nlcStartupRetry').hidden=false},45000);
 document.getElementById('nlcStartupRetry').onclick=()=>location.reload();
