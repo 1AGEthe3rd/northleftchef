@@ -29,11 +29,16 @@ test('extended rendering remains responsive',async({page})=>{
  await page.goto('http://127.0.0.1:8000/',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#nlcStartup')).toBeHidden({timeout:65000});
  const samples=[];
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send('Performance.enable');
  for(let i=0;i<12;i++){
   await page.keyboard.down(i%2?'a':'w');await page.waitForTimeout(400);await page.keyboard.up(i%2?'a':'w');
   await page.waitForTimeout(9600);
-  samples.push(await page.evaluate(async()=>{const start=performance.now();await new Promise(r=>requestAnimationFrame(r));return {frameWaitMs:performance.now()-start,heap:performance.memory?.usedJSHeapSize??null,canvases:document.querySelectorAll('canvas').length};}));
+  const metrics=await cdp.send('Performance.getMetrics');
+  const dom=await cdp.send('Memory.getDOMCounters');
+  samples.push({...await page.evaluate(async()=>{const start=performance.now();await new Promise(r=>requestAnimationFrame(r));return {frameWaitMs:performance.now()-start,heap:performance.memory?.usedJSHeapSize??null,canvases:document.querySelectorAll('canvas').length};}),preciseHeap:metrics.metrics.find(m=>m.name==='JSHeapUsedSize')?.value??null,dom});
  }
+ await cdp.detach();
  console.log('STABILITY_SAMPLES',JSON.stringify(samples));
  expect(samples.every(s=>s.frameWaitMs<2000&&s.canvases===samples[0].canvases)).toBe(true);
  expect(errors).toEqual([]);
