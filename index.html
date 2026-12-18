@@ -555,7 +555,20 @@ body.nlc-capture #hud,body.nlc-capture #message,body.nlc-capture #crosshair,body
 body.nlc-capture #nlcConsole{opacity:.12}
 #nlcCaptureExit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:10001;opacity:.35}
 #nlcCaptureExit[hidden]{display:none}
-</style></head><body><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">VIRTUAL CAFÉ 001</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button></div></div>
+</style><style>
+#nlcStartup{position:fixed;inset:0;z-index:10000;background:#030303;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
+#nlcStartup[hidden],#nlcStartup button[hidden]{display:none}
+#nlcStartup img{width:min(38vw,150px,35vh);filter:drop-shadow(0 0 18px #9400ff);animation:nlcGlow 3s ease-in-out infinite}
+#nlcStartup strong{font-size:clamp(22px,5vw,38px);color:#fff}
+#nlcStartup progress{accent-color:#1bfd9c;width:min(65vw,280px)}
+@keyframes nlcGlow{50%{filter:drop-shadow(0 0 24px #00f5a0)}}
+@media(prefers-reduced-motion:reduce){#nlcStartup img{animation:none}}
+</style></head><body><div id="nlcStartup" role="status"><img id="nlcStartupLogo" alt=""><strong>NorthLeftChef</strong><span id="nlcStartupPhase">Preparing the music studio…</span><progress aria-label="Studio startup"></progress><button id="nlcStartupRetry" hidden>Try again</button></div><script>
+document.getElementById('nlcStartupLogo').src=document.querySelector('link[rel="icon"]').href;
+const nlcStartupTimer=setTimeout(()=>{document.getElementById('nlcStartupPhase').textContent='Still starting…';document.getElementById('nlcStartupRetry').hidden=false},45000);
+document.getElementById('nlcStartupRetry').onclick=()=>location.reload();
+window.addEventListener('nlc-first-frame',()=>{clearTimeout(nlcStartupTimer);document.getElementById('nlcStartup').hidden=true},{once:true});
+</script><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">VIRTUAL CAFÉ 001</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button></div></div>
 <button id="nlcMenuButton" type="button"
         aria-label="Open NorthLeftChef menu"
         aria-expanded="false">☰</button>
@@ -1495,5 +1508,6 @@ const combinedForward=Math.max(-1,Math.min(1,fw+nlcInput.forward));
 const combinedSide=Math.max(-1,Math.min(1,side+nlcInput.side));let dx=(Math.sin(yaw)*-combinedForward+Math.cos(yaw)*combinedSide)*speed,dz=(-Math.cos(yaw)*combinedForward-Math.sin(yaw)*combinedSide)*speed;const nx=camera.position.x+dx,nz=camera.position.z+dz;const crossedDoor = crossedParkingDoor(camera.position.x,camera.position.z,nx,nz);
 if (crossedDoor) { location.assign(parkingUrl(crossedDoor.id)); return; }
 const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall){const tx=Math.max(-14.5,Math.min(14.5,nx)),tz=Math.max(-6.5,Math.min(FRONT_LIMIT,nz));if(!nlcDeskBlocked(tx,camera.position.z))camera.position.x=tx;if(!nlcDeskBlocked(camera.position.x,tz))camera.position.z=tz;}}nlcUpdateInteract();const now=performance.now();if(now-nlcLastDJFrame>=100){nlcLastDJFrame=now;updateDJScreen(now/1000);}renderer.render(scene,camera);
+if(!document.getElementById('nlcStartup').hidden)window.dispatchEvent(new Event('nlc-first-frame'));
 }animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
