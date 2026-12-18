@@ -625,8 +625,8 @@ INTERACT
 </div>
 
 <audio id="player" loop></audio><script type="module">
-import {drawPoster} from './calls.mjs';
-import {goods,subtotal} from './floor.mjs';
+
+
 import * as THREE from './vendor/three.module.js';
 import { arrivalDoor, crossedParkingDoor, FRONT_LIMIT, parkingDoorAt, parkingDoors, parkingUrl } from './hq1-doorway.mjs';
 import { addInteriorFinish, buildGenevaStorefront } from './geneva-knauls.mjs';
@@ -895,28 +895,14 @@ const recordsButton=document.createElement('button');
 recordsButton.type='button';recordsButton.textContent='Records';recordsButton.setAttribute('aria-label','Open NorthLeftChef Records listening room');
 recordsButton.onclick=()=>location.assign('./records/');
 document.getElementById('tools').appendChild(recordsButton);
-const deskButton=document.createElement("button");
-deskButton.textContent="Music calls";
-deskButton.onclick=()=>location.assign("./desk.html");
-document.getElementById("tools").appendChild(deskButton);
+
 const besutoButton=document.createElement('button');besutoButton.type='button';besutoButton.textContent='NNB';besutoButton.setAttribute('aria-label','Visit No Name Besuto');besutoButton.onclick=()=>{if(confirm('Leave NorthLeftChef and visit No Name Besuto?'))location.assign('https://nonamebesuto.com/');};document.getElementById('tools').appendChild(besutoButton);
 setNLCLighting();
 
 
 // NLC_BUILD_003_2 — Corrected interactive equipment
 const targets=[];
-function hangCall(id,x,z,angle){
-    const canvas=document.createElement('canvas');
-    drawPoster(canvas,id);
-    const map=new THREE.CanvasTexture(canvas);
-    map.colorSpace=THREE.SRGBColorSpace;
-    const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.65,2.2),
-        new THREE.MeshBasicMaterial({map,toneMapped:false}));
-    poster.position.set(x,2.16,z);
-    poster.rotation.y=angle;
-    scene.add(poster);
-    target(poster,id,'','call');
-}
+
 // Café side of the studio divider.
 box(-.21,2.1,-3.98,.15,1.85,4.6,wood);
 const board=document.createElement('canvas');
@@ -927,16 +913,12 @@ boardArt.fillStyle='#12232a';
 boardArt.fillRect(0,0,1200,450);
 boardArt.fillStyle='#1bfd9c';
 boardArt.font='bold 84px sans-serif';
-boardArt.fillText('MUSIC CALLS',55,135);
+boardArt.fillText('BEAT SUBMISSIONS',55,135);
 boardArt.fillStyle='#fff5e3';
 boardArt.font='48px sans-serif';
-boardArt.fillText('Find a brief   /   Pitch a beat',55,240);
-boardArt.fillText('Artist portfolio   +   Business desk',55,350);
-for(const [i,id] of ['rain','night'].entries()){
-  const print=document.createElement('canvas');
-  drawPoster(print,id);
-  boardArt.drawImage(print,785+i*190,30,170,227);
-}
+boardArt.fillText('OPENING SOON',55,240);
+boardArt.fillText('Independent producers · Original sounds',55,350);
+
 const paper=new THREE.CanvasTexture(board);
 paper.colorSpace=THREE.SRGBColorSpace;
 const notice=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.65),
@@ -944,9 +926,9 @@ const notice=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.65),
 notice.position.set(-.30,2.1,-3.98);
 notice.rotation.y=-Math.PI/2;
 scene.add(notice);
-target(notice,'Music calls','','desk');
-hangCall('rain',-.23,3.3,-Math.PI/2);
-hangCall('night',14.76,-.55,-Math.PI/2);
+target(notice,'Beat submissions','Opening soon. Submissions are not currently accepted.','info');
+
+
 
 
 function target(obj,name,info,action){
@@ -958,7 +940,7 @@ function target(obj,name,info,action){
 target(
     box(-10,1.3,-2.2,1.8,.8,.7,green),
     'Café Counter',
-    'NorthLeftChef — independent music label. Café service is planned for a later phase.','merch'
+    'NorthLeftChef — independent music label.','info'
 );
 
 // Café radio
@@ -1114,51 +1096,14 @@ scene.add(band);
 for(const side of [-1,1])box(-11.2+side*.32,1.23,-5.8,.15,.36,.28,nlcMetal);
 box(-11.2,.84,-5.51,2.45,.03,.045,nlcNeon.green);
 nlcEquipmentObstacles.push({x:-11.2,z:-5.97,w:2.74,d:.94});
-nlcProxy(-11.2,.86,-5.9,2.72,1.72,.96,'Listening station','','pitches');
-// Merchandise display at the café counter.
-box(-10,.46,-2.2,1.84,.92,.74,wood);
-box(-10,1.72,-2.2,1.98,.08,.88,nlcCase);
-box(-10.44,2.09,-2.2,.68,.68,.05,nlcNeon.pink);
-nlcFaceDisc(-10.44,2.09,-2.15,.3,.03,nlcRubber);
-nlcFaceDisc(-10.44,2.09,-2.12,.09,.03,nlcNeon.green);
-for(let j=0;j<3;j++)box(-9.57,1.82+j*.11,-2.2,.58,.1,.46,[nlcNeon.pink,nlcCase,nlcNeon.purple][j]);
-nlcEquipmentObstacles.push({x:-10,z:-2.2,w:1.95,d:.86});
-nlcProxy(-10,1.98,-2.2,1.94,.8,.86,'Merchandise','','merch');
-const bag=goods.map(()=>0);
-function counter(review=false){
-    const total=subtotal(bag);
-    show({name:review?'Review practice order':'NLC merchandise',info:'Demo only · No charge or delivery. Total $'+total});
-    function button(parent,text,fn){
-      const b=document.createElement('button');
-      b.textContent=text;b.onclick=fn;parent.append(b);return b;
-    }
-    goods.forEach(([label,price],i)=>{
-      if(review&&!bag[i])return;
-      const row=document.createElement('div');
-      row.className='product';
-      const title=document.createElement('span');
-      title.textContent=label+' · $'+price+' × '+bag[i];
-      row.append(title);actions.append(row);
-      if(!review){
-        button(row,'−',()=>{bag[i]--;counter()}).disabled=!bag[i];
-        button(row,'+',()=>{bag[i]++;counter()}).disabled=bag[i]>=9;
-      }
-    });
-    if(review){
-      button(actions,'Edit bag',()=>counter());
-      button(actions,'Finish demo',()=>{
-        bag.fill(0);
-        show({name:'Practice complete',info:'Demo total $'+total+'. No payment taken or order placed.'});
-      });
-    }else button(actions,'Review bag',()=>counter(true)).disabled=!total;
-}
+nlcProxy(-11.2,.86,-5.9,2.72,1.72,.96,'Listening station','','records');
 function nlcDeskBlocked(x,z){
   return nlcEquipmentObstacles.some(o=>Math.abs(x-o.x)<o.w/2+.24&&Math.abs(z-o.z)<o.d/2+.24);
 }
 
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,keys={},moveTouch={forward:false,back:false,left:false,right:false},panelOpen=false;const panel=document.getElementById('panel'),actions=document.getElementById('panelActions');
 function show(t){
-    if(t.action==='merch')return counter();
+
     if(t.action==='crate'){location.assign('./crate.html?bin='+t.name);return;}
     if(t.action==='pitches'){location.assign('./desk.html#portfolio');return;}
     if(t.action==='desk'){location.assign('./desk.html');return;}
@@ -1192,7 +1137,7 @@ function nlcContext(){
     const t=nlcFacingTarget();
     if(t){
         return {
-            label:t.action==='merch'?'BROWSE MERCH':
+            label:
                   t.action==='crate'?'DIG THROUGH RECORDS':
                   t.action==='pitches'?'LISTEN TO PITCHES':
                   t.action==='records'?'OPEN RECORDS':
