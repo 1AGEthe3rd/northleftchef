@@ -11,7 +11,9 @@ export function parkingDoorAt(x, z) {
 
 export function parkingUrl(door) {
   const url = new URL('https://1age.space/hq1/');
+  url.searchParams.set('app', 'nlc');
   url.searchParams.set('return', 'hq1-northleftchef');
+  url.searchParams.set('nlc', '1');
   url.searchParams.set('door', parkingDoors.some(item => item.id === door) ? door : 'cafe');
   return url.href;
 }
