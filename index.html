@@ -574,12 +574,13 @@ body.nlc-capture #nlcConsole{opacity:.12}
 .nlcRain{position:absolute;z-index:-1;inset:-100px 0 0;pointer-events:none;background-image:repeating-linear-gradient(103deg,transparent 0 35px,#ae43ff55 36px,transparent 37px 71px);mask-image:repeating-linear-gradient(0deg,transparent 0 24px,#000 25px 44px,transparent 45px 67px);animation:nlcRainFall .7s linear infinite;will-change:transform}
 @keyframes nlcRainFall{to{transform:translate(-12px,67px)}}
 @media(prefers-reduced-motion:reduce){#nlcStartup img,.nlcStreet,.nlcRain{animation:none}}
+#nlcConsoleToggle{display:none!important} #nlcSpeed{min-width:44px;touch-action:manipulation}
 </style></head><body><div id="nlcStartup" role="status"><div class="nlcStreet" aria-hidden="true"></div><div class="nlcRain" aria-hidden="true"></div><img id="nlcStartupLogo" alt=""><strong>NorthLeftChef</strong><span class="nlcSoul">SOUL DISTRICT</span><span class="nlcAddress">NE Martin Luther King Jr Blvd<br>Portland, OR</span><span style="color:#b864ff;font-size:11px;letter-spacing:.12em">ACID LOFI RADIO</span><span id="nlcStartupPhase">Preparing the music studio…</span><progress aria-label="Studio startup"></progress><button id="nlcStartupRetry" hidden>Try again</button></div><script>
 document.getElementById('nlcStartupLogo').src='/assets/nlc-acid-lofi-logo.svg';
 const nlcStartupTimer=setTimeout(()=>{document.getElementById('nlcStartupPhase').textContent='Still starting…';document.getElementById('nlcStartupRetry').hidden=false},45000);
 document.getElementById('nlcStartupRetry').onclick=()=>location.reload();
 window.addEventListener('nlc-first-frame',()=>{clearTimeout(nlcStartupTimer);document.getElementById('nlcStartup').hidden=true},{once:true});
-</script><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">VIRTUAL CAFÉ 001</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button></div></div>
+</script><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">RECORD LABEL</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button><button id="nlcSpeed" type="button" aria-label="Playback speed">1×</button></div></div>
 <button id="nlcMenuButton" type="button"
         aria-label="Open NorthLeftChef menu"
         aria-expanded="false">☰</button>
@@ -602,7 +603,7 @@ INTERACT
         <button data-pad="A">A</button>
     </div>
 </div>
-<button id="nlcConsoleToggle">🎮 GAMEPAD</button>
+<button id="nlcConsoleToggle" hidden>GAMEPAD</button>
 
 <button id="nlcSettingsButton" type="button">⚙ CONTROLS</button>
 
@@ -1196,7 +1197,8 @@ document.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp
 for(const b of document.querySelectorAll('[data-move]')){const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();moveTouch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel'])b.addEventListener(ev,()=>moveTouch[k]=false)}
 let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1){dragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(dragging&&e.touches.length===1){const t=e.touches[0];yaw-=(t.clientX-lastX)*.005;pitch=Math.max(-1.25,Math.min(1.25,pitch-(t.clientY-lastY)*.005));lastX=t.clientX;lastY=t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>dragging=false);
 const file=document.createElement('input');file.type='file';file.accept='audio/*';file.style.display='none';document.body.append(file);const audio=document.getElementById('player');let objectURL=null;file.onchange=()=>{const f=file.files[0];if(!f)return;if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(f);audio.src=objectURL;audio.play().then(()=>document.getElementById('radio').textContent='❚❚ RADIO').catch(()=>{});document.getElementById('panelText').textContent='Playing locally: '+f.name+' (not broadcast to other visitors).'};
-document.getElementById('radio').onclick=()=>{if(!audio.src){file.click();return}if(audio.paused){audio.play();document.getElementById('radio').textContent='❚❚ RADIO'}else{audio.pause();document.getElementById('radio').textContent='▶ RADIO'}};let volume=.7;audio.volume=volume;document.getElementById('sound').onclick=()=>{volume=volume===0?.35:volume===.35?.7:volume===.7?1:0;audio.volume=volume;document.getElementById('sound').textContent='🔊 '+Math.round(volume*100)+'%'};
+document.getElementById('radio').onclick=()=>{if(!audio.src){file.click();return}if(audio.paused){audio.play();document.getElementById('radio').textContent='❚❚ RADIO'}else{audio.pause();document.getElementById('radio').textContent='▶ RADIO'}};let volume=.7;audio.volume=volume;
+const speedOptions=[1,.85,.7,1.15];let speedIndex=0;document.getElementById('nlcSpeed').onclick=()=>{speedIndex=(speedIndex+1)%speedOptions.length;audio.playbackRate=speedOptions[speedIndex];audio.preservesPitch=false;document.getElementById('nlcSpeed').textContent=speedOptions[speedIndex]+'×';};document.getElementById('sound').onclick=()=>{volume=volume===0?.35:volume===.35?.7:volume===.7?1:0;audio.volume=volume;document.getElementById('sound').textContent='🔊 '+Math.round(volume*100)+'%'};
 
 
 // NLC Console input adapter
