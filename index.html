@@ -1238,7 +1238,10 @@ const nlcPad={
 const nlcConsole=document.getElementById('nlcConsole');
 const nlcConsoleToggle=document.getElementById('nlcConsoleToggle');
 
+const nlcPointerResets=new Set();
+function resetNLCPointers(){for(const reset of nlcPointerResets)reset();nlcPad.move={x:0,y:0};nlcPad.look={x:0,y:0};nlcPad.buttons={};}
 function setNLCConsole(visible){
+    resetNLCPointers();
     nlcConsole.hidden=!visible;
     nlcConsoleToggle.textContent=visible?'🎮 HIDE GAMEPAD':'🎮 GAMEPAD';
     nlcPad.move={x:0,y:0};
@@ -1341,7 +1344,8 @@ for(const stick of document.querySelectorAll('.nlc-stick')){
 
     function update(e){
         const r=stick.getBoundingClientRect();
-        const radius=r.width*.34;
+        const radius=Math.min(r.width,r.height)*.34;
+        if(!Number.isFinite(radius)||radius<=0)return;
         let x=(e.clientX-r.left-r.width/2)/radius;
         let y=(e.clientY-r.top-r.height/2)/radius;
         const length=Math.hypot(x,y);
@@ -1353,6 +1357,7 @@ for(const stick of document.querySelectorAll('.nlc-stick')){
             `translate(calc(-50% + ${x*radius}px),calc(-50% + ${y*radius}px))`;
     }
 
+    nlcPointerResets.add(()=>{const id=owner;owner=null;if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);nlcPad[axis]={x:0,y:0};knob.style.transform='translate(-50%,-50%)';});
     stick.addEventListener('pointerdown',e=>{
         e.preventDefault();
         if(owner!==null)return;
@@ -1455,11 +1460,8 @@ function nlcReadControls(dt){
     };
 }
 
-window.addEventListener('blur',()=>{
-    nlcPad.move={x:0,y:0};
-    nlcPad.look={x:0,y:0};
-    nlcPad.buttons={};
-});
+window.addEventListener('blur',resetNLCPointers);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetNLCPointers();});
 
 const clock=new THREE.Clock();let nlcLastDJFrame=-Infinity;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(document.hidden)return;const nlcInput=nlcReadControls(dt);camera.rotation.set(pitch,yaw,0,'YXZ');
 if (!Number.isFinite(camera.position.x) ||
