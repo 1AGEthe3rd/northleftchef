@@ -551,6 +551,10 @@ body #panel{z-index:10000;bottom:auto;top:50%;transform:translateY(-50%);max-hei
 #panelActions .product{display:flex;align-items:center;width:100%;gap:10px}
 .product span{flex:1}
 #panelActions button{min-height:42px;min-width:42px}
+body.nlc-capture #hud,body.nlc-capture #message,body.nlc-capture #crosshair,body.nlc-capture #nlcInteract,body.nlc-capture #nlcMenuButton,body.nlc-capture #nlcConsoleToggle{visibility:hidden!important}
+body.nlc-capture #nlcConsole{opacity:.12}
+#nlcCaptureExit{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:10001;opacity:.35}
+#nlcCaptureExit[hidden]{display:none}
 </style></head><body><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">VIRTUAL CAFÉ 001</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button></div></div>
 <button id="nlcMenuButton" type="button"
         aria-label="Open NorthLeftChef menu"
@@ -1238,7 +1242,10 @@ const nlcPad={
 const nlcConsole=document.getElementById('nlcConsole');
 const nlcConsoleToggle=document.getElementById('nlcConsoleToggle');
 
+const nlcPointerResets=new Set();
+function resetNLCPointers(){for(const reset of nlcPointerResets)reset();nlcPad.move={x:0,y:0};nlcPad.look={x:0,y:0};nlcPad.buttons={};}
 function setNLCConsole(visible){
+    resetNLCPointers();
     nlcConsole.hidden=!visible;
     nlcConsoleToggle.textContent=visible?'🎮 HIDE GAMEPAD':'🎮 GAMEPAD';
     nlcPad.move={x:0,y:0};
@@ -1325,6 +1332,24 @@ for (const button of nlcTools.querySelectorAll('button')) {
 
 // Move the existing settings button into the menu.
 nlcTools.appendChild(document.getElementById('nlcSettingsButton'));
+const captureButton=document.createElement('button');
+captureButton.type='button';captureButton.textContent='CLEAN HUD';
+nlcTools.append(captureButton);
+const captureExit=document.createElement('button');
+captureExit.id='nlcCaptureExit';captureExit.type='button';captureExit.textContent='HUD';captureExit.hidden=true;
+captureExit.setAttribute('aria-label','Restore gameplay interface');document.body.append(captureExit);
+function setCaptureMode(on){
+ document.body.classList.toggle('nlc-capture',on);
+ captureExit.hidden=!on;
+ nlcCloseMenu();
+}
+captureButton.onclick=()=>setCaptureMode(true);
+captureExit.onclick=()=>setCaptureMode(false);
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.target.matches?.('input,textarea,select,[contenteditable]'))return;
+ if(e.code==='F8'){e.preventDefault();setCaptureMode(!document.body.classList.contains('nlc-capture'));}
+ if(e.code==='Escape'&&document.body.classList.contains('nlc-capture'))setCaptureMode(false);
+});
 
 
 
@@ -1341,7 +1366,8 @@ for(const stick of document.querySelectorAll('.nlc-stick')){
 
     function update(e){
         const r=stick.getBoundingClientRect();
-        const radius=r.width*.34;
+        const radius=Math.min(r.width,r.height)*.34;
+        if(!Number.isFinite(radius)||radius<=0)return;
         let x=(e.clientX-r.left-r.width/2)/radius;
         let y=(e.clientY-r.top-r.height/2)/radius;
         const length=Math.hypot(x,y);
@@ -1353,6 +1379,7 @@ for(const stick of document.querySelectorAll('.nlc-stick')){
             `translate(calc(-50% + ${x*radius}px),calc(-50% + ${y*radius}px))`;
     }
 
+    nlcPointerResets.add(()=>{const id=owner;owner=null;if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);nlcPad[axis]={x:0,y:0};knob.style.transform='translate(-50%,-50%)';});
     stick.addEventListener('pointerdown',e=>{
         e.preventDefault();
         if(owner!==null)return;
@@ -1455,11 +1482,8 @@ function nlcReadControls(dt){
     };
 }
 
-window.addEventListener('blur',()=>{
-    nlcPad.move={x:0,y:0};
-    nlcPad.look={x:0,y:0};
-    nlcPad.buttons={};
-});
+window.addEventListener('blur',resetNLCPointers);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetNLCPointers();});
 
 const clock=new THREE.Clock();let nlcLastDJFrame=-Infinity;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(document.hidden)return;const nlcInput=nlcReadControls(dt);camera.rotation.set(pitch,yaw,0,'YXZ');
 if (!Number.isFinite(camera.position.x) ||
