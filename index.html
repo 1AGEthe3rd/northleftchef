@@ -574,7 +574,7 @@ body.nlc-capture #nlcConsole{opacity:.12}
 .nlcRain{position:absolute;z-index:-1;inset:-100px 0 0;pointer-events:none;background-image:repeating-linear-gradient(103deg,transparent 0 35px,#ae43ff55 36px,transparent 37px 71px);mask-image:repeating-linear-gradient(0deg,transparent 0 24px,#000 25px 44px,transparent 45px 67px);animation:nlcRainFall .7s linear infinite;will-change:transform}
 @keyframes nlcRainFall{to{transform:translate(-12px,67px)}}
 @media(prefers-reduced-motion:reduce){#nlcStartup img,.nlcStreet,.nlcRain{animation:none}}
-#nlcConsoleToggle{display:none!important} #nlcSpeed{min-width:44px;touch-action:manipulation}
+#nlcConsoleToggle{display:none!important} body:not(.nlc-touch-device) #nlcConsole,body:not(.nlc-touch-device) #mobile{display:none!important} #nlcSpeed{min-width:44px;touch-action:manipulation}
 #nlcStartup.nlcIntroFade{opacity:0;transition:opacity .65s ease;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#nlcStartup.nlcIntroFade{transition:none}}
 </style></head><body><div id="nlcStartup" role="status"><div class="nlcStreet" aria-hidden="true"></div><div class="nlcRain" aria-hidden="true"></div><img id="nlcStartupLogo" alt=""><strong>NorthLeftChef</strong><span class="nlcSoul">SOUL DISTRICT</span><span class="nlcAddress">NE Martin Luther King Jr Blvd<br>Portland, OR</span><span style="color:#b864ff;font-size:11px;letter-spacing:.12em">ACID LOFI RADIO</span><span id="nlcStartupPhase">Preparing the music studio…</span><progress aria-label="Studio startup"></progress><button id="nlcStartupRetry" hidden>Try again</button></div><script>
@@ -1212,8 +1212,8 @@ document.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp
     e.preventDefault();
     nlcInteractNow();
 }if(e.code==='Escape'&&panelOpen)document.getElementById('close').click()});document.addEventListener('keyup',e=>keys[e.code]=false);
-for(const b of document.querySelectorAll('[data-move]')){const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();moveTouch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel'])b.addEventListener(ev,()=>moveTouch[k]=false)}
-let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1){dragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(dragging&&e.touches.length===1){const t=e.touches[0];yaw-=(t.clientX-lastX)*.005;pitch=Math.max(-1.25,Math.min(1.25,pitch-(t.clientY-lastY)*.005));lastX=t.clientX;lastY=t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>dragging=false);
+for(const b of document.querySelectorAll('[data-move]')){const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();moveTouch[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>moveTouch[k]=false)}
+let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1){dragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(dragging&&e.touches.length===1){const t=e.touches[0];yaw-=(t.clientX-lastX)*.005;pitch=Math.max(-1.25,Math.min(1.25,pitch-(t.clientY-lastY)*.005));lastX=t.clientX;lastY=t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>dragging=false);renderer.domElement.addEventListener('touchcancel',()=>dragging=false);
 const file=document.createElement('input');file.type='file';file.accept='audio/*';file.style.display='none';document.body.append(file);const audio=document.getElementById('player');let objectURL=null;file.onchange=()=>{const f=file.files[0];if(!f)return;if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(f);audio.src=objectURL;audio.play().then(()=>document.getElementById('radio').textContent='❚❚ RADIO').catch(()=>{});document.getElementById('panelText').textContent='Playing locally: '+f.name+' (not broadcast to other visitors).'};
 const radioButton=document.getElementById('radio');
 const stationURL='./assets/audio/nlc-intro.mp3';
@@ -1245,7 +1245,7 @@ const nlcConsole=document.getElementById('nlcConsole');
 const nlcConsoleToggle=document.getElementById('nlcConsoleToggle');
 
 const nlcPointerResets=new Set();
-function resetNLCPointers(){for(const reset of nlcPointerResets)reset();nlcPad.move={x:0,y:0};nlcPad.look={x:0,y:0};nlcPad.buttons={};}
+function resetNLCPointers(){keys={};for(const k of Object.keys(moveTouch))moveTouch[k]=false;dragging=false;for(const reset of nlcPointerResets)reset();nlcPad.move={x:0,y:0};nlcPad.look={x:0,y:0};nlcPad.buttons={};}
 function setNLCConsole(visible){
     resetNLCPointers();
     nlcConsole.hidden=!visible;
@@ -1262,7 +1262,9 @@ nlcConsoleToggle.addEventListener('click',()=>{
     setNLCConsole(nlcConsole.hidden);
 });
 
-setNLCConsole(true);
+const nlcTouchCapability=matchMedia('(any-pointer: coarse)');
+function syncNLCTouchControls(){const touch=(navigator.maxTouchPoints||0)>0||nlcTouchCapability.matches;setNLCConsole(touch);document.body.classList.toggle('nlc-touch-device',touch);}
+syncNLCTouchControls();nlcTouchCapability.addEventListener?.('change',syncNLCTouchControls);
 
 // NLC_MOBILE_003_4 — Adjustable controls
 
