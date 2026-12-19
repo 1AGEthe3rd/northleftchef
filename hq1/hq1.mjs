@@ -228,7 +228,7 @@ function renderDistrict() {
     body.nlc-acid.nlc-dream #district > canvas{filter:contrast(1.24) saturate(1.82) brightness(.89)}
     body.nlc-acid #district::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 46%,transparent 42%,#20063238 78%,#10031b94 100%);z-index:1}
     body.nlc-acid.nlc-art #district::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.65' filter='url(%23n)'/%3E%3C/svg%3E");background-size:96px 96px;mix-blend-mode:soft-light}
-    body.nlc-acid.nlc-art #district::after{background:radial-gradient(ellipse at 50% 44%,transparent 38%,#45127d38 78%,#130322a0 100%),repeating-linear-gradient(0deg,transparent 0 3px,#0a03230d 3px 4px)}
+    body.nlc-acid.nlc-art #district::after{background:radial-gradient(ellipse at 50% 44%,transparent 38%,#45127d38 78%,#130322a0 100%)}
     #nlc-film-tools{position:fixed;z-index:90;right:max(10px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 146px);display:flex;gap:5px;flex-wrap:wrap;max-width:min(94vw,330px);justify-content:flex-end}
     #nlc-film-tools button{min-height:39px;padding:6px 11px;border:1px solid #8b3cff;border-radius:19px;background:#100719ee;color:#ffb1df;font:600 12px system-ui;touch-action:manipulation}
     #nlc-film-tools button[aria-pressed=true]{border-color:#1bfd9c;color:#1bfd9c}
@@ -639,7 +639,7 @@ function renderDistrict() {
   if(nlcEligible&&!interior){
     const renderOriginal=renderer.render.bind(renderer);
     const originals={ambient:new THREE.Color(),ground:new THREE.Color(),sun:new THREE.Color(),background:new THREE.Color(),fog:new THREE.Color()};
-    const violet=new THREE.Color('#9966dd'),indigo=new THREE.Color('#573285'),orange=new THREE.Color('#ffc16b'),sky=new THREE.Color('#34234e'),haze=new THREE.Color('#5b3b76');
+    const violet=new THREE.Color('#663aab'),indigo=new THREE.Color('#3722c9'),orange=new THREE.Color('#ffc16b'),sky=new THREE.Color('#100919'),haze=new THREE.Color('#211238');
     renderer.render=(renderScene,renderCamera)=>{
       if(!nlcEnabled||renderScene!==scene)return renderOriginal(renderScene,renderCamera);
       const now=performance.now();nlcSampleMusic(now);nlcUpdateArt(now);
@@ -652,12 +652,12 @@ function renderDistrict() {
       ambient.color.lerp(violet,dream?.68:.48);
       ambient.groundColor.lerp(indigo,dream?.78:.55);
       // Small, smoothed response to the actual track. Never flash or alter camera movement.
-      ambient.intensity=a*(dream?.57:.72)*(1+nlcMusic.bass*.12);
+      ambient.intensity=a*(dream?.22:.30)*(1+nlcMusic.bass*.12);
       ambient.color.lerp(orange,nlcMusic.mid*.09);
       sun.color.lerp(orange,dream?.55:.36);
-      sun.intensity=s*(dream?.46:.65);
-      if(background)background.lerp(sky,dream?.75:.53);
-      if(fog)fog.lerp(haze,dream?.60:.40);
+      sun.intensity=s*(dream?.06:.10);
+      if(background)background.lerp(sky,1);
+      if(fog)fog.lerp(haze,.92);
       const wet=weather?.isRaining()??false;
       nlcApplyIllustration(dream,wet);
       try{return renderOriginal(renderScene,nlcCameraFor(renderCamera,now));}
