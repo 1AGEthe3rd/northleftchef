@@ -24,10 +24,23 @@ export function explore({app,base='/geography/',params={},venue=null,suspendCont
   frame.onload=()=>{try{if(['/', '/index.html','/suite-2021-space.html'].includes(frame.contentWindow.location.pathname))close()}catch{close()}};
   frame.src=local.href;
  }else frame.src=url.href;
+ const compact=app==='nlc'&&!!venue;
+ let receive=null;
+ if(compact){
+  frame.style.height='100%';back.style.display='none';
+  const regionButton=Array.from(dialog.querySelectorAll('button')).find(b=>b.textContent==='Regional explorer');
+  if(regionButton)regionButton.style.display='none';
+  receive=event=>{
+   if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='nlc-hq1-action')return;
+   if(event.data.action==='return')close();
+   if(event.data.action==='regional'){frame.src=url.href;back.style.cssText='position:absolute;z-index:10;top:8px;left:8px;width:auto;padding:7px 12px;border-radius:18px;border:1px solid #1bfd9c;background:#102933;color:white;font:12px system-ui';}
+  };
+  window.addEventListener('message',receive);
+ }
  const previous=document.activeElement;
  function close(){
   if(active!==close)return;
-  active=null;dialog.close();dialog.remove();
+  active=null;if(receive)window.removeEventListener('message',receive);dialog.close();dialog.remove();
   try{restoreControls()}finally{previous?.focus()}
  }
  if(typeof suspendControls!=='function'||typeof restoreControls!=='function')throw Error('Supply application control hooks');
