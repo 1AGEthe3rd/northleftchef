@@ -29,10 +29,10 @@ export function createMascot(THREE,scene){
     }
     const arms=[],legs=[];
     for(const side of [-1,1]){
-      const arm=new THREE.Group();arm.position.set(side*.37,1.04,0);body.add(arm);arms.push(arm);
-      const upper=ball(arm,black,side*.15,-.12,0,.067,.20,.065);upper.rotation.z=side*.63;
-      ball(arm,white,side*.25,-.25,.025,.119,.121,.105);
-      ball(arm,white,side*.18,-.22,.085,.064,.066,.065);
+      const arm=new THREE.Group();arm.position.set(side*.46,1.04,0);body.add(arm);arms.push(arm);
+      const upper=ball(arm,black,side*.025,-.16,0,.067,.20,.065);upper.rotation.z=side*.06;
+      ball(arm,white,side*.035,-.36,.025,.119,.121,.105);
+      ball(arm,white,-side*.025,-.33,.085,.064,.066,.065);
       const leg=new THREE.Group();leg.position.set(side*.17,.75,0);root.add(leg);legs.push(leg);
       ball(leg,black,0,-.25,0,.067,.27,.072);
       ball(leg,purple,0,-.62,.075,.14,.115,.225);
@@ -46,7 +46,7 @@ export function createMascot(THREE,scene){
   root.rotation.y=yaw+Math.PI;
   stepMix+=(Math.min(1,speed/2)-stepMix)*(1-Math.exp(-12*dt));
   if(speed>.035)phase+=dt*Math.min(15,4+speed*1.65);
-  const swing=reduced.matches?0:Math.sin(phase)*.48*stepMix;
+  const swing=reduced.matches?0:Math.sin(phase)*.34*stepMix;
   body.position.y=reduced.matches?0:Math.abs(Math.sin(phase))*.043*stepMix;
   arms[0].rotation.x=-swing;arms[1].rotation.x=swing;
   legs[0].rotation.x=swing;legs[1].rotation.x=-swing;
