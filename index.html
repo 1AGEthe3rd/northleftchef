@@ -946,22 +946,26 @@ const lightModes=[
     {name:'DAY',ambient:1.3,hemisphere:2.2},
     {name:'EVENING',ambient:.45,hemisphere:1.1},
     {name:'LATE NIGHT',ambient:.15,hemisphere:.45},
-    {name:'BLACKLIGHT',ambient:.035,hemisphere:.12}
+    {name:'BLACKLIGHT',ambient:.035,hemisphere:.12},
+    {name:'ACID MAX',ambient:.78,hemisphere:1.65}
 ];
 
-let lightMode=3;
+let lightMode=4;
 
 function setNLCLighting(){
     const mode=lightModes[lightMode];
     nlcAmbient.intensity=mode.ambient;
     nlcHemisphere.intensity=mode.hemisphere;
     const uv=mode.name==='BLACKLIGHT';
-    nlcAmbient.color.set(uv?0x7043b4:0xeedacd);
-    nlcHemisphere.color.set(uv?0x663aab:0xf7e5ce);
-    scene.background.set(uv?'#100919':'#a8b9c2');scene.fog.color.copy(scene.background);
+    const acid=mode.name==='ACID MAX';
+    renderer.domElement.style.filter=acid?'saturate(1.32) contrast(1.06) brightness(1.08)':'';
+    nlcHemisphere.groundColor.set(acid?0x795039:0x655b4d);
+    nlcAmbient.color.set(acid?0xffd09a:uv?0x7043b4:0xeedacd);
+    nlcHemisphere.color.set(acid?0x91baff:uv?0x663aab:0xf7e5ce);
+    scene.background.set(acid?'#233d79':uv?'#100919':'#a8b9c2');scene.fog.color.copy(scene.background);
     nlcExteriorLights.forEach(({light,day})=>{light.intensity=uv?.045:day;});
-    nlcRoomLights.forEach(({light,day,color},i)=>{light.color.set(uv?nlcUVColors[i%nlcUVColors.length]:color);light.intensity=uv?9:day;});
-    amber.color.set(uv?0x7820ff:0xa85d24);amber.emissive.set(uv?0x7620ff:0xff9f45);amber.emissiveIntensity=uv?3:1.2;
+    nlcRoomLights.forEach(({light,day,color},i)=>{light.color.set(acid?[0xffa027,0xffdc43,0x347cff,0x2575ff][i%4]:uv?nlcUVColors[i%nlcUVColors.length]:color);light.intensity=acid?day*1.25:uv?9:day;});
+    amber.color.set(acid?0xe68a27:uv?0x7820ff:0xa85d24);amber.emissive.set(acid?0xffcf36:uv?0x7620ff:0xff9f45);amber.emissiveIntensity=acid?2:uv?3:1.2;
     nlcFluorescents.forEach(mesh=>{mesh.visible=uv;});
     document.getElementById('nlcLights').textContent='💡 '+mode.name;
 }
