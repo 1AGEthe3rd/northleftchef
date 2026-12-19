@@ -947,7 +947,7 @@ const lightModes=[
     {name:'EVENING',ambient:.45,hemisphere:1.1},
     {name:'LATE NIGHT',ambient:.15,hemisphere:.45},
     {name:'BLACKLIGHT',ambient:.035,hemisphere:.12},
-    {name:'ACID MAX',ambient:.78,hemisphere:1.65}
+    {name:'ACID MAX',ambient:.92,hemisphere:1.85}
 ];
 
 let lightMode=4;
@@ -958,13 +958,13 @@ function setNLCLighting(){
     nlcHemisphere.intensity=mode.hemisphere;
     const uv=mode.name==='BLACKLIGHT';
     const acid=mode.name==='ACID MAX';
-    renderer.domElement.style.filter=acid?'saturate(1.32) contrast(1.06) brightness(1.08)':'';
+    renderer.domElement.style.filter='none';
     nlcHemisphere.groundColor.set(acid?0x795039:0x655b4d);
     nlcAmbient.color.set(acid?0xffd09a:uv?0x7043b4:0xeedacd);
     nlcHemisphere.color.set(acid?0x91baff:uv?0x663aab:0xf7e5ce);
     scene.background.set(acid?'#233d79':uv?'#100919':'#a8b9c2');scene.fog.color.copy(scene.background);
     nlcExteriorLights.forEach(({light,day})=>{light.intensity=uv?.045:day;});
-    nlcRoomLights.forEach(({light,day,color},i)=>{light.color.set(acid?[0xffa027,0xffdc43,0x347cff,0x2575ff][i%4]:uv?nlcUVColors[i%nlcUVColors.length]:color);light.intensity=acid?day*1.25:uv?9:day;});
+    nlcRoomLights.forEach(({light,day,color},i)=>{light.color.set(acid?[0xffa027,0xffdc43,0x347cff,0x2575ff][i%4]:uv?nlcUVColors[i%nlcUVColors.length]:color);light.intensity=acid?day*1.4:uv?9:day;});
     amber.color.set(acid?0xe68a27:uv?0x7820ff:0xa85d24);amber.emissive.set(acid?0xffcf36:uv?0x7620ff:0xff9f45);amber.emissiveIntensity=acid?2:uv?3:1.2;
     nlcFluorescents.forEach(mesh=>{mesh.visible=uv;});
     document.getElementById('nlcLights').textContent='💡 '+mode.name;
@@ -1048,7 +1048,7 @@ for(const [key,color] of Object.entries(nlcPalette)){
 const nlcEquipmentObstacles=[];
 function nlcDesk(x,z,w,d){
   box(x,1.01,z,w,.13,d,nlcCase);
-  box(x,1.075,z+d/2-.035,w,.028,.065,nlcNeon.purple);
+  // Decorative desk light strip removed; instrument pads retain their individual colors.
   for(const dx of [-w/2+.18,w/2-.18]){
     for(const dz of [-d/2+.13,d/2-.13])box(x+dx,.49,z+dz,.095,.98,.095,nlcMetal);
     box(x+dx,.24,z,.10,.07,d-.15,nlcMetal);
