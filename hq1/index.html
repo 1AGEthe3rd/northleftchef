@@ -17,7 +17,14 @@ body.nlc-compact-hud.nlc-hud-open #nlc-host-actions{position:fixed;z-index:96;le
 body.nlc-compact-hud.nlc-hud-open #nlc-film-tools{background:#071412ee;border-radius:12px;padding:8px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 128px)}
 body.nlc-compact-hud #nlc-film-camera:empty{display:none!important}
 body.nlc-compact-hud.nlc-filming #nlc-film-tools{display:flex!important}
-</style><style id="nlc-no-screen-buttons">button,input[type="button"],input[type="submit"],[role="button"],.nlc-game-buttons{display:none!important}</style></head>
+</style><style id="nlc-no-screen-buttons">button,input[type="button"],input[type="submit"],[role="button"],.nlc-game-buttons{display:none!important}</style><style id="nlc-outdoor-joysticks">
+#oneage-controller .oneage-stick{display:block!important;box-sizing:border-box;width:64px!important;height:64px!important;min-width:0!important;min-height:0!important;border:2px solid #1bfd9c99!important;border-radius:50%;background:#07140e88!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;box-shadow:none!important}
+#oneage-controller .oneage-stick:first-child{left:calc(12px + env(safe-area-inset-left))}
+#oneage-controller .oneage-stick:nth-child(2){right:calc(12px + env(safe-area-inset-right))}
+#oneage-controller .oneage-knob{width:30px!important;height:30px!important;box-sizing:border-box;background:#1bfd9caa!important;border:2px solid #1bfd9c!important;font-size:0!important}
+@media(pointer:coarse) and (orientation:landscape){#oneage-controller .oneage-stick{bottom:calc(7px + env(safe-area-inset-bottom))!important}}
+@media(pointer:fine){#oneage-controller{display:none!important}}
+</style></head>
 <body>
   <main id="district" aria-label="Portland HQ1, virtual Soul District"></main>
   <header>
