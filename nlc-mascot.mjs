@@ -10,9 +10,9 @@ export function createMascot(THREE,scene){
     }
     function ball(parent,material,x,y,z,sx,sy=sx,sz=sx){return mesh(parent,ballGeo,material,x,y,z,sx,sy,sz);}
     function block(parent,material,x,y,z,sx,sy,sz){return mesh(parent,boxGeo,material,x,y,z,sx,sy,sz);}
-    // One circular orange head/body with one black eye; local +Z is the front.
+    // One circular orange head/body with two black eyes; local +Z is the front.
     ball(body,orange,0,1.14,0,.46,.46,.33);
-    ball(body,black,.155,1.28,.312,.075,.075,.033);
+    for(const side of [-1,1])ball(body,black,side*.155,1.28,.312,.075,.075,.033);
     // The mint diagonal is a curved surface accent on the back, not an eye obstruction.
     const stripeCurve=new THREE.CatmullRomCurve3([
       new THREE.Vector3(-.30,.87,-.155),new THREE.Vector3(-.19,1.01,-.293),
