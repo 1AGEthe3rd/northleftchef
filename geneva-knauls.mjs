@@ -34,11 +34,21 @@ export function buildGenevaStorefront(THREE, scene, { box, mat, label }, doors) 
       box(center,1.10,z-.048,width,.15,.15,storefrontRail);
       for (let bar=1; bar<9; bar++) box(start+width*bar/9,.64,z-.087,.035,.86,.045,frame);
     }
-    box(door.x,1.49,z,2.10,2.91,.045,glass);
+    // Hinged glass door leaves, separate from the fixed storefront and transom.
     box(door.x,3.09,z,2.16,.49,.042,glass);
     for (const edge of [-1,1]) box(door.x+edge*1.08,1.68,z-.065,.095,3.15,.16,frame);
-    for (const y of [.14,1.16,2.83,3.25]) box(door.x,y,z-.053,2.15,.098,.17,frame);
-    box(door.x+.73,1.38,z-.15,.09,.35,.09,frame);
+    box(door.x,3.25,z-.053,2.15,.098,.17,frame);
+    const hinges=[];
+    for(const side of [-1,1]){
+      const hinge=new THREE.Group();hinge.position.set(door.x+side*1.04,0,z);scene.add(hinge);hinges.push({hinge,side});
+      const leaf=(x,y,w,h,d,material,zz=0)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,zz);hinge.add(mesh);};
+      const cx=-side*.51;
+      leaf(cx,1.49,1.01,2.91,.045,glass);
+      for(const y of [.14,1.16,2.83])leaf(cx,y,1.03,.098,.10,frame);
+      for(const xx of [-.49,.49])leaf(cx+xx,1.49,.055,2.91,.10,frame);
+      leaf(-side*.89,1.38,.065,.30,.10,frame,-.07);
+    }
+    (scene.userData.nlcExitDoors??={})[door.id]=hinges;
     label('EXIT',door.x,3.16,z-.22,'#826239',46,Math.PI);
   }
 
