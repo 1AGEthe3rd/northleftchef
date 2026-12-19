@@ -573,8 +573,11 @@ body.nlc-capture #nlcConsole{opacity:.12}
 #nlcConsoleToggle{display:none!important} body:not(.nlc-touch-device) #nlcConsole,body:not(.nlc-touch-device) #mobile{display:none!important} #nlcSpeed{min-width:44px;touch-action:manipulation}
 #nlcStartup.nlcIntroFade{opacity:0;transition:opacity .65s ease;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#nlcStartup.nlcIntroFade{transition:none}}
-</style><style id="nlc-no-screen-buttons">button,input[type="button"],input[type="submit"],[role="button"],.nlc-game-buttons{display:none!important}</style><style id="nlc-compact-joysticks">.nlc-stick{width:calc(64px * var(--nlc-control-scale,1))!important;height:calc(64px * var(--nlc-control-scale,1))!important}.nlc-knob{width:30px!important;height:30px!important}</style></head><body><div id="nlcStartup" role="status"><canvas class="nlcRain" id="nlcRain" aria-hidden="true"></canvas><img id="nlcStartupLogo" alt=""><strong>NorthLeftChef</strong><span style="color:#b864ff;font-size:14px;letter-spacing:.12em">Acid Lofi</span><span style="color:#fff;font-size:12px;letter-spacing:.12em">Record Label</span><span id="nlcStartupPhase">Preparing the music studio…</span><progress aria-label="Studio startup"></progress><button id="nlcStartupRetry" hidden>Try again</button></div><script>
+</style><style id="nlc-no-screen-buttons">button,input[type="button"],input[type="submit"],[role="button"],.nlc-game-buttons{display:none!important}</style><style id="nlc-compact-joysticks">.nlc-stick{width:calc(64px * var(--nlc-control-scale,1))!important;height:calc(64px * var(--nlc-control-scale,1))!important}.nlc-knob{width:30px!important;height:30px!important}</style></head><body><div id="nlcStartup" role="status"><canvas class="nlcRain" id="nlcRain" aria-hidden="true"></canvas><img id="nlcStartupLogo" alt=""><strong>NorthLeftChef</strong><span style="color:#b864ff;font-size:14px;letter-spacing:.12em">Acid Lofi</span><span style="color:#fff;font-size:12px;letter-spacing:.12em">Record Label</span><progress id="nlcStartupProgress" aria-label="Loading" max="100" value="0"></progress><span id="nlcStartupPhase">0%</span><button id="nlcStartupRetry" hidden>Try again</button></div><script>
 document.getElementById('nlcStartupLogo').src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340"><circle cx="170" cy="170" r="158" fill="none" stroke="#8515ef" stroke-width="7"/><path d="M73 78 L73 262 L258 262 Z" fill="none" stroke="#86f2ad" stroke-width="11" stroke-linejoin="round"/><path d="M172 21 L226 100 L118 100 Z" fill="#e83ba9"/><circle cx="172" cy="187" r="78" fill="#f39e36" stroke="#ed2e50" stroke-width="8"/><circle cx="216" cy="157" r="12" fill="#000"/></svg>');
+function nlcProgress(value){document.getElementById('nlcStartupProgress').value=value;document.getElementById('nlcStartupPhase').textContent=value+'%';}
+nlcProgress(10);
+document.addEventListener('DOMContentLoaded',()=>nlcProgress(Math.max(60,document.getElementById('nlcStartupProgress').value)),{once:true});
 const nlcStartupTimer=setTimeout(()=>{document.getElementById('nlcStartupPhase').textContent='Still starting…';document.getElementById('nlcStartupRetry').hidden=false},45000);
 document.getElementById('nlcStartupRetry').onclick=()=>location.reload();
 // Same rain renderer as 1AGEthe3rd; purple tint is CSS only.
@@ -638,11 +641,11 @@ window.addEventListener('nlc-first-frame',()=>{
  clearTimeout(nlcStartupTimer);
  const overlay=document.getElementById('nlcStartup');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- document.getElementById('nlcStartupPhase').textContent='Studio ready';
+ nlcProgress(100);
  setTimeout(()=>{
   overlay.classList.add('nlcIntroFade');
   setTimeout(()=>{overlay.hidden=true;},reduced?0:650);
- },Math.max(0,(reduced?0:12000)-(performance.now()-nlcIntroStarted)));
+ },0);
 },{once:true});
 </script><div id="hud"><div id="brand">☕ NORTHLEFTCHEF<br><small style="color:white">RECORD LABEL</small></div><div id="tools"><button id="radio">▶ RADIO</button><button id="sound">🔊 70%</button><button id="nlcView" type="button" aria-label="Switch camera view">3RD</button><button id="nlcSpeed" type="button" aria-label="Playback speed">1×</button></div></div>
 <button id="nlcMenuButton" type="button"
@@ -696,6 +699,7 @@ import * as THREE from './vendor/three.module.js';
 import {createMascot} from './nlc-mascot.mjs';
 import { arrivalDoor, crossedParkingDoor, FRONT_LIMIT, parkingDoorAt, parkingDoors, parkingUrl } from './hq1-doorway.mjs';
 import { addInteriorFinish, buildGenevaStorefront } from './geneva-knauls.mjs?v=nlc-exit-20261218';
+nlcProgress(35);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#100919');scene.fog=new THREE.Fog('#100919',36,68);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.position.set(-7,1.65,3);camera.rotation.order='YXZ';
 const mascot=createMascot(THREE,scene);
@@ -1606,6 +1610,7 @@ const nearWall=Math.abs(nx)<.35&&(Math.abs(nz)>1.05||!nlcDoorOpen);if(!nearWall)
 for(const {mesh,texture,phase} of nlcAnimatedArt){const t=nlcReducedMotion.matches?0:now*.00045+phase;texture.rotation=nlcReducedMotion.matches?0:Math.sin(t)*.025;const zoom=nlcReducedMotion.matches?1:.94+.025*Math.sin(t*1.3);texture.repeat.set(zoom,zoom);mesh.material.color.setRGB(1,.94+.06*Math.cos(t),.94+.06*Math.sin(t));}}const travelSpeed=Math.hypot(camera.position.x-priorPosition.x,camera.position.z-priorPosition.z)/Math.max(dt,.001);priorPosition.copy(camera.position);
 mascot.root.position.set(camera.position.x,0,camera.position.z);mascot.root.visible=thirdPerson;mascot.update(dt,travelSpeed,yaw);
 viewCamera.copy(camera);if(thirdPerson){cameraTarget.set(camera.position.x,1.45,camera.position.z);cameraOffset.set(Math.sin(yaw)*2.7,.85,Math.cos(yaw)*2.7);let fraction=1;for(let i=1;i<=12;i++){const f=i/12,x=cameraTarget.x+cameraOffset.x*f,z=cameraTarget.z+cameraOffset.z*f;if(Math.abs(x)>14.45||z< -6.45||z>(exitWalk?9:FRONT_LIMIT-.1)||(Math.abs(x)<.35&&(Math.abs(z)>1.05||!nlcDoorOpen))||nlcDeskBlocked(x,z)){fraction=Math.max(.08,(i-1)/12);break;}}viewCamera.position.copy(cameraTarget).addScaledVector(cameraOffset,fraction);viewCamera.lookAt(cameraTarget);}
+if(!nlcFirstFrame)nlcProgress(90);
 renderer.render(scene,thirdPerson?viewCamera:camera);
 if(!nlcFirstFrame){nlcFirstFrame=true;window.dispatchEvent(new Event('nlc-first-frame'));}
 }resumeNLCFrame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(nlcRenderRatio());renderer.setSize(innerWidth,innerHeight)});
