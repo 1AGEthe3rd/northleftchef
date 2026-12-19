@@ -1560,12 +1560,22 @@ const cameraTarget=new THREE.Vector3();
 const cameraOffset=new THREE.Vector3();
 import {explore} from '/geo-host.mjs?v=nlc-exit-20261218';
 let outside=false,exitWalk=null;
+let nlcConstructionTimer;
+function showNLCConstructionNotice(){
+ let bubble=document.getElementById('constructionNotice');
+ if(!bubble){
+  bubble=document.createElement('div');bubble.id='constructionNotice';bubble.setAttribute('role','status');bubble.setAttribute('aria-live','polite');
+  bubble.style.cssText='position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:80;width:max-content;max-width:85vw;padding:12px 18px;border-radius:20px;background:rgba(20,25,30,.94);color:#fff;box-shadow:0 4px 20px #0005;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s;font:14px system-ui';
+  bubble.innerHTML='<strong>🚧 Building in progress</strong><div style="margin-top:4px;font-size:12px">We\'re creating something new here. Check back soon!</div>';
+  document.body.append(bubble);
+ }
+ bubble.style.opacity='1';clearTimeout(nlcConstructionTimer);
+ nlcConstructionTimer=setTimeout(()=>{bubble.style.opacity='0';},1800);
+}
 function travel(id){
  if(outside||exitWalk)return;
  const door=parkingDoors.find(d=>d.id===id);if(!door)return;
- thirdPerson=true;document.getElementById('nlcView').textContent='3RD';
- keys={};resetNLCPointers();document.exitPointerLock?.();
- exitWalk={door,elapsed:0,startX:camera.position.x,startZ:camera.position.z};
+ showNLCConstructionNotice();
 }
 function stepExit(dt){
  if(!exitWalk)return;
